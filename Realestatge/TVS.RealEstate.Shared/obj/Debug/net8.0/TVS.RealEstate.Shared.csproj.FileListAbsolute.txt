@@ -1,0 +1,11 @@
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\bin\Debug\net8.0\TVS.RealEstate.Shared.deps.json
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\bin\Debug\net8.0\TVS.RealEstate.Shared.dll
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\bin\Debug\net8.0\TVS.RealEstate.Shared.pdb
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\TVS.RealEstate.Shared.GeneratedMSBuildEditorConfig.editorconfig
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\TVS.RealEstate.Shared.AssemblyInfoInputs.cache
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\TVS.RealEstate.Shared.AssemblyInfo.cs
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\TVS.RealEstate.Shared.csproj.CoreCompileInputs.cache
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\TVS.RealEstate.Shared.dll
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\refint\TVS.RealEstate.Shared.dll
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\TVS.RealEstate.Shared.pdb
+D:\Claude Apps\Realestatge\TVS.RealEstate.Shared\obj\Debug\net8.0\ref\TVS.RealEstate.Shared.dll

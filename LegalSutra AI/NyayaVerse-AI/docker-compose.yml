@@ -1,0 +1,310 @@
+version: '3.9'
+
+networks:
+  nyayaverse-network:
+    driver: bridge
+
+volumes:
+  sqlserver-data:
+  redis-data:
+  neo4j-data:
+  qdrant-data:
+  blob-data:
+
+services:
+  # ── Infrastructure ────────────────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "NyayaVerse@2024!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - nyayaverse-network
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools/bin/sqlcmd", "-U", "sa", "-P", "NyayaVerse@2024!", "-Q", "SELECT 1"]
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass NyayaRedis@2024
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - nyayaverse-network
+
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/NyayaNeo4j@2024
+      NEO4J_PLUGINS: '["apoc", "graph-data-science"]'
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j-data:/data
+    networks:
+      - nyayaverse-network
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - nyayaverse-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: nyaya
+      RABBITMQ_DEFAULT_PASS: NyayaMQ@2024
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - nyayaverse-network
+
+  # ── Backend Microservices ─────────────────────────────────────────────
+  api-gateway:
+    build:
+      context: ./src/backend/ApiGateway
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - identity-service
+      - user-service
+      - legal-search-service
+      - ai-chat-service
+    networks:
+      - nyayaverse-network
+
+  identity-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.IdentityService
+      dockerfile: Dockerfile
+    ports:
+      - "5001:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseIdentity;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+      - Redis__ConnectionString=redis:6379,password=NyayaRedis@2024
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - nyayaverse-network
+
+  user-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.UserManagementService
+      dockerfile: Dockerfile
+    ports:
+      - "5002:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseUsers;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - nyayaverse-network
+
+  legal-search-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.LegalSearchService
+      dockerfile: Dockerfile
+    ports:
+      - "5003:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseLegalSearch;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+      - Qdrant__Host=qdrant
+      - Qdrant__Port=6333
+    depends_on:
+      - sqlserver
+      - qdrant
+    networks:
+      - nyayaverse-network
+
+  ai-chat-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.AIChatService
+      dockerfile: Dockerfile
+    ports:
+      - "5004:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseAIChat;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+      - Redis__ConnectionString=redis:6379,password=NyayaRedis@2024
+    depends_on:
+      - sqlserver
+      - redis
+    networks:
+      - nyayaverse-network
+
+  ai-reasoning-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.AIReasoningService
+      dockerfile: Dockerfile
+    ports:
+      - "5005:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseAI;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+    depends_on:
+      - sqlserver
+    networks:
+      - nyayaverse-network
+
+  ocr-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.OCRService
+      dockerfile: Dockerfile
+    ports:
+      - "5006:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - nyayaverse-network
+
+  judgment-analysis-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.JudgmentAnalysisService
+      dockerfile: Dockerfile
+    ports:
+      - "5007:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseJudgments;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+    depends_on:
+      - sqlserver
+    networks:
+      - nyayaverse-network
+
+  notification-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.NotificationService
+      dockerfile: Dockerfile
+    ports:
+      - "5008:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - rabbitmq
+    networks:
+      - nyayaverse-network
+
+  analytics-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.AnalyticsService
+      dockerfile: Dockerfile
+    ports:
+      - "5009:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseAnalytics;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+    depends_on:
+      - sqlserver
+    networks:
+      - nyayaverse-network
+
+  audit-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.AuditService
+      dockerfile: Dockerfile
+    ports:
+      - "5010:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NyayaVerseAudit;User Id=sa;Password=NyayaVerse@2024!;TrustServerCertificate=True
+    depends_on:
+      - sqlserver
+    networks:
+      - nyayaverse-network
+
+  document-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.DocumentService
+      dockerfile: Dockerfile
+    ports:
+      - "5011:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - nyayaverse-network
+
+  court-integration-service:
+    build:
+      context: ./src/backend/services/NyayaVerse.CourtIntegrationService
+      dockerfile: Dockerfile
+    ports:
+      - "5012:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    networks:
+      - nyayaverse-network
+
+  # ── AI Python Services ────────────────────────────────────────────────
+  rag-pipeline:
+    build:
+      context: ./src/ai/rag_pipeline
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8000"
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+    depends_on:
+      - qdrant
+    networks:
+      - nyayaverse-network
+
+  # ── Monitoring ────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - nyayaverse-network
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./infrastructure/monitoring/grafana:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks:
+      - nyayaverse-network
+
+  # ── Frontend ──────────────────────────────────────────────────────────
+  web:
+    build:
+      context: ./src/frontend/nyayaverse-web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000
+    depends_on:
+      - api-gateway
+    networks:
+      - nyayaverse-network

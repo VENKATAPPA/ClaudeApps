@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SmartCity.DbUp</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="dbup-sqlserver" Version="5.0.17" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Embed all SQL scripts as resources -->
+    <EmbeddedResource Include="Scripts\**\*.sql" />
+  </ItemGroup>
+</Project>

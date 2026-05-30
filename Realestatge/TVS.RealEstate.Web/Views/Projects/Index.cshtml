@@ -1,0 +1,89 @@
+@model List<TVS.RealEstate.Shared.DTOs.ProjectDto>
+@{
+    ViewData["Title"] = "New Projects - TVS Real Estate";
+}
+
+<div class="tvs-breadcrumb">
+    <div class="container">
+        <nav><ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">New Projects</li>
+        </ol></nav>
+    </div>
+</div>
+
+<div class="container section-pad">
+    <div class="text-center mb-5">
+        <p class="text-gold fw-semibold" style="font-size:0.85rem;letter-spacing:2px;">NEW LAUNCHES</p>
+        <h1 class="tvs-section-title">Featured <span>Projects</span></h1>
+        <div class="tvs-section-divider mx-auto"></div>
+        <p class="text-muted">Discover premium residential and commercial projects by TVS Developers</p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="d-flex justify-content-center gap-3 mb-5 flex-wrap">
+        <button class="btn tvs-btn-gold" onclick="filterProjects('all')">All Projects</button>
+        <button class="btn tvs-btn-dark" onclick="filterProjects('upcoming')">Upcoming</button>
+        <button class="btn tvs-btn-dark" onclick="filterProjects('underConstruction')">Under Construction</button>
+        <button class="btn tvs-btn-dark" onclick="filterProjects('ready')">Ready to Move</button>
+    </div>
+
+    <div class="row g-4" id="projectGrid">
+        @foreach (var p in Model)
+        {
+            var statusClass = p.Status == TVS.RealEstate.Shared.ProjectStatus.Upcoming ? "status-upcoming upcoming"
+                : p.Status == TVS.RealEstate.Shared.ProjectStatus.UnderConstruction ? "status-under-construction underConstruction"
+                : "status-ready ready";
+            var statusText = p.Status == TVS.RealEstate.Shared.ProjectStatus.Upcoming ? "Upcoming"
+                : p.Status == TVS.RealEstate.Shared.ProjectStatus.UnderConstruction ? "Under Construction" : "Ready to Move";
+            var statusCat = p.Status == TVS.RealEstate.Shared.ProjectStatus.Upcoming ? "upcoming"
+                : p.Status == TVS.RealEstate.Shared.ProjectStatus.UnderConstruction ? "underConstruction" : "ready";
+        <div class="col-lg-4 col-md-6 project-item" data-status="@statusCat">
+            <div class="project-card">
+                <div style="position:relative;overflow:hidden;height:250px;">
+                    <img src="@(string.IsNullOrEmpty(p.PrimaryImage) ? "/images/placeholder-project.jpg" : p.PrimaryImage)"
+                         alt="@p.Name" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" />
+                    <span class="project-status-badge @statusClass" style="position:absolute;top:12px;left:12px;">@statusText</span>
+                    @if (p.IsReraRegistered) { <span class="project-rera" style="position:absolute;top:12px;right:12px;">RERA ✓</span> }
+                </div>
+                <div class="p-4">
+                    <div class="project-price mb-1">
+                        ₹@(p.MinPrice >= 10000000 ? $"{p.MinPrice/10000000:0.##} Cr" : $"{p.MinPrice/100000:0.##} L")
+                        – @(p.MaxPrice >= 10000000 ? $"{p.MaxPrice/10000000:0.##} Cr" : $"{p.MaxPrice/100000:0.##} L")
+                    </div>
+                    <a asp-controller="Projects" asp-action="Detail" asp-route-slug="@p.Slug" class="text-decoration-none">
+                        <h5 style="font-weight:700;color:#111;">@p.Name</h5>
+                    </a>
+                    <p class="text-muted mb-2" style="font-size:0.85rem;"><i class="fas fa-map-marker-alt text-gold me-1"></i>@p.Location, @p.City</p>
+                    @if (!string.IsNullOrEmpty(p.BHKConfig)) { <p class="mb-1" style="font-size:0.83rem;color:#555;"><i class="fas fa-home text-gold me-1"></i>@p.BHKConfig</p> }
+                    <p class="mb-1" style="font-size:0.83rem;color:#555;"><i class="fas fa-user-tie text-gold me-1"></i>By @p.Developer</p>
+                    @if (p.TotalUnits > 0) { <p class="mb-2" style="font-size:0.83rem;color:#555;"><i class="fas fa-building text-gold me-1"></i>@p.TotalUnits Total Units</p> }
+                    @if (p.PossessionDate.HasValue) { <p class="mb-3" style="font-size:0.83rem;color:#555;"><i class="fas fa-calendar text-gold me-1"></i>Possession: @p.PossessionDate.Value.ToString("MMM yyyy")</p> }
+                    <a asp-controller="Projects" asp-action="Detail" asp-route-slug="@p.Slug" class="tvs-btn-gold w-100 text-center d-block" style="padding:10px;">View Project Details</a>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+    <div class="text-center py-5">
+        <i class="fas fa-city" style="font-size:4rem;color:#ddd;"></i>
+        <h4 class="mt-3 text-muted">No projects found</h4>
+    </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+function filterProjects(status) {
+    document.querySelectorAll('.project-item').forEach(el => {
+        if (status === 'all' || el.dataset.status === status) el.style.display = '';
+        else el.style.display = 'none';
+    });
+    document.querySelectorAll('button').forEach(btn => btn.classList.replace('tvs-btn-gold', 'tvs-btn-dark'));
+    event.target.classList.replace('tvs-btn-dark', 'tvs-btn-gold');
+}
+</script>
+}

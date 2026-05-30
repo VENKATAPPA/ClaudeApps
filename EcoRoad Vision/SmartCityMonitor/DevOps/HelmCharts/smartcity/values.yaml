@@ -1,0 +1,170 @@
+global:
+  imageTag: latest
+  acrName: smartcityacr
+  imagePullPolicy: IfNotPresent
+  namespace: smartcity
+
+environment: staging
+
+replicaCount:
+  api: 2
+  ai: 1
+  portal: 1
+  admin: 1
+
+image:
+  api:
+    repository: "{{ .Values.global.acrName }}.azurecr.io/smartcity-api"
+    tag: "{{ .Values.global.imageTag }}"
+  ai:
+    repository: "{{ .Values.global.acrName }}.azurecr.io/smartcity-ai"
+    tag: "{{ .Values.global.imageTag }}"
+  portal:
+    repository: "{{ .Values.global.acrName }}.azurecr.io/smartcity-public-portal"
+    tag: "{{ .Values.global.imageTag }}"
+  admin:
+    repository: "{{ .Values.global.acrName }}.azurecr.io/smartcity-admin-portal"
+    tag: "{{ .Values.global.imageTag }}"
+
+service:
+  api:
+    port: 80
+    targetPort: 8080
+    type: ClusterIP
+  ai:
+    port: 80
+    targetPort: 8000
+    type: ClusterIP
+  portal:
+    port: 80
+    targetPort: 80
+    type: ClusterIP
+  admin:
+    port: 80
+    targetPort: 80
+    type: ClusterIP
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    api: api.smartcity.gov
+    portal: portal.smartcity.gov
+    admin: admin.smartcity.gov
+  tls:
+    secretName: smartcity-tls
+
+resources:
+  api:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  ai:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  portal:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+  admin:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+autoscaling:
+  enabled: true
+  api:
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  ai:
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+
+probes:
+  api:
+    liveness:
+      path: /health
+      initialDelaySeconds: 30
+      periodSeconds: 30
+    readiness:
+      path: /health/ready
+      initialDelaySeconds: 15
+      periodSeconds: 10
+  ai:
+    liveness:
+      path: /health
+      initialDelaySeconds: 60
+      periodSeconds: 30
+    readiness:
+      path: /health
+      initialDelaySeconds: 30
+      periodSeconds: 10
+
+config:
+  api:
+    ASPNETCORE_ENVIRONMENT: Production
+    ASPNETCORE_URLS: http://+:8080
+  ai:
+    MODEL_PATH: /models
+    WORKERS: "2"
+    LOG_LEVEL: info
+
+secrets:
+  # These are loaded from Kubernetes Secrets — not stored in chart
+  api:
+    existingSecret: smartcity-api-secrets
+  ai:
+    existingSecret: smartcity-ai-secrets
+
+persistence:
+  ai:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    mountPath: /models
+    existingClaim: ""
+
+podAnnotations:
+  api:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: "/metrics"
+
+topologySpread:
+  enabled: true
+  maxSkew: 1
+  topologyKey: kubernetes.io/hostname
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+podDisruptionBudget:
+  enabled: true
+  api:
+    minAvailable: 1
+  portal:
+    minAvailable: 1

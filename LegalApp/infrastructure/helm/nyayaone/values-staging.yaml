@@ -1,0 +1,72 @@
+# ─── Staging Overrides ────────────────────────────────────────────────────────
+global:
+  image:
+    pullPolicy: Always
+  env: staging
+
+web:
+  replicaCount: 1
+  ingress:
+    hosts:
+      - host: staging.nyayaone.ai
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: nyayaone-staging-tls
+        hosts: [staging.nyayaone.ai]
+  hpa:
+    minReplicas: 1
+    maxReplicas: 3
+
+apiGateway:
+  replicaCount: 1
+  hpa:
+    minReplicas: 1
+    maxReplicas: 5
+
+caseService:
+  replicaCount: 1
+  hpa:
+    minReplicas: 1
+    maxReplicas: 5
+
+identityService:
+  replicaCount: 1
+
+ragService:
+  replicaCount: 1
+  hpa:
+    minReplicas: 1
+    maxReplicas: 3
+
+ocrService:
+  replicaCount: 1
+
+visionService:
+  replicaCount: 1
+  nodeSelector: {}  # No GPU requirement in staging
+
+evidenceService:
+  replicaCount: 1
+
+investigationService:
+  replicaCount: 1
+
+complianceService:
+  replicaCount: 1
+
+config:
+  azure:
+    keyVaultName: nyayaone-staging-kv
+  postgres:
+    host: nyayaone-staging-pg.postgres.database.azure.com
+  redis:
+    host: nyayaone-staging.redis.cache.windows.net
+
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: "STAGING_MANAGED_IDENTITY_CLIENT_ID"
+
+podDisruptionBudget:
+  minAvailable: 0

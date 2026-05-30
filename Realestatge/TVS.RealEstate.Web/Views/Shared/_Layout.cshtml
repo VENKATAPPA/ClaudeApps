@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="TVS Real Estate Consultants - Your trusted partner for Dream Homes, Agricultural Lands & Commercial Spaces in Bangalore" />
+    <title>@ViewData["Title"] - TVS Real Estate Consultants</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/tvs-theme.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="tvs-topbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="topbar-left">
+                    <span><i class="fas fa-phone-alt me-1"></i>+91 78291 07669</span>
+                    <span class="ms-3"><i class="fas fa-phone-alt me-1"></i>+91 97392 08026</span>
+                    <span class="ms-3 d-none d-md-inline"><i class="fas fa-map-marker-alt me-1"></i>Rajarajeshwari Nagar, Bangalore</span>
+                </div>
+                <div class="topbar-right">
+                    <a href="#" class="me-2"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="me-2"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="me-2"><i class="fab fa-youtube"></i></a>
+                    <a href="#" class="me-2"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navbar -->
+    <nav class="navbar navbar-expand-lg tvs-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <div class="tvs-logo">
+                    <span class="logo-tvs">TVS</span>
+                    <div class="logo-text">
+                        <span class="logo-main">Real Estate</span>
+                        <span class="logo-sub">Consultants</span>
+                    </div>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <i class="fas fa-bars text-gold"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Properties</a>
+                        <ul class="dropdown-menu tvs-dropdown">
+                            <li><a class="dropdown-item" asp-controller="Properties" asp-action="Buy"><i class="fas fa-home me-2 text-gold"></i>Buy</a></li>
+                            <li><a class="dropdown-item" asp-controller="Properties" asp-action="Rent"><i class="fas fa-key me-2 text-gold"></i>Rent</a></li>
+                            <li><a class="dropdown-item" asp-controller="Properties" asp-action="Commercial"><i class="fas fa-building me-2 text-gold"></i>Commercial</a></li>
+                            <li><a class="dropdown-item" asp-controller="Properties" asp-action="Agricultural"><i class="fas fa-seedling me-2 text-gold"></i>Agricultural Land</a></li>
+                            <li><a class="dropdown-item" asp-controller="Properties" asp-action="Plots"><i class="fas fa-map me-2 text-gold"></i>Plots & Land</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Projects" asp-action="Index">New Projects</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Agents" asp-action="Index">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="EMICalculator">EMI Calculator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="About">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Contact">Contact</a>
+                    </li>
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn tvs-btn-gold" asp-controller="Properties" asp-action="PostProperty">
+                            <i class="fas fa-plus-circle me-1"></i>Post Property <span class="badge bg-dark ms-1">Free</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="tvs-footer">
+        <div class="container">
+            <div class="row g-4 py-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="tvs-logo mb-3">
+                        <span class="logo-tvs" style="font-size:2rem;">TVS</span>
+                        <div class="logo-text">
+                            <span class="logo-main">Real Estate</span>
+                            <span class="logo-sub">Consultants</span>
+                        </div>
+                    </div>
+                    <p class="footer-tagline">"Your Smile, Our Life" — ನಿಮ್ಮ ನಗು, ನಮ್ಮ ಜೀವನ</p>
+                    <p class="footer-desc mt-2">We help you find dream homes, agricultural lands, and commercial spaces across Bangalore and Karnataka.</p>
+                    <div class="footer-social mt-3">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="footer-heading">Quick Links</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Properties" asp-action="Buy">Buy Property</a></li>
+                        <li><a asp-controller="Properties" asp-action="Rent">Rent Property</a></li>
+                        <li><a asp-controller="Properties" asp-action="Commercial">Commercial</a></li>
+                        <li><a asp-controller="Properties" asp-action="Agricultural">Agricultural Land</a></li>
+                        <li><a asp-controller="Projects" asp-action="Index">New Projects</a></li>
+                        <li><a asp-controller="Agents" asp-action="Index">Our Agents</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="footer-heading">Services</h6>
+                    <ul class="footer-links">
+                        <li><a href="#">Buying Assistance</a></li>
+                        <li><a href="#">Selling Assistance</a></li>
+                        <li><a href="#">Rental Solutions</a></li>
+                        <li><a href="#">Property Advice</a></li>
+                        <li><a href="#">Smart Investments</a></li>
+                        <li><a asp-controller="Home" asp-action="EMICalculator">EMI Calculator</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="footer-heading">Contact Us</h6>
+                    <ul class="footer-contact">
+                        <li><i class="fas fa-map-marker-alt"></i>No 9, 1st Main Road, Sharada Layout, Pattanagere, Rajarajeshwari Nagar, Bangalore - 560098</li>
+                        <li><i class="fas fa-phone-alt"></i><a href="tel:+917829107669">+91 78291 07669</a></li>
+                        <li><i class="fas fa-phone-alt"></i><a href="tel:+919739208026">+91 97392 08026</a></li>
+                        <li><i class="fas fa-envelope"></i><a href="mailto:info@tvsrealestate.com">info@tvsrealestate.com</a></li>
+                        <li><i class="fas fa-clock"></i>Mon–Sat: 9:00 AM – 7:00 PM</li>
+                    </ul>
+                    <div class="mt-3">
+                        <a href="https://wa.me/917829107669" class="btn tvs-btn-whatsapp btn-sm" target="_blank">
+                            <i class="fab fa-whatsapp me-2"></i>Chat on WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <hr class="footer-divider" />
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center py-3">
+                <p class="mb-0 footer-copy">&copy; 2024 TVS Real Estate Consultants. All rights reserved.</p>
+                <p class="mb-0 footer-copy">Sister concern: <strong>Edith Film Factory</strong></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/tvs-site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

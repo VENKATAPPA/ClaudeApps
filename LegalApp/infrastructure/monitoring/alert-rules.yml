@@ -1,0 +1,170 @@
+groups:
+  # ─── Platform Health ────────────────────────────────────────────────────────
+  - name: nyayaone.platform.health
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "{{ $labels.job }} on {{ $labels.instance }} has been down for >1 minute."
+          runbook: "https://docs.nyayaone.ai/runbooks/service-down"
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m])) by (job)
+          /
+          sum(rate(http_requests_total[5m])) by (job) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate on {{ $labels.job }}"
+          description: "Error rate is {{ $value | humanizePercentage }} (threshold: 5%)"
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.99,
+            sum(rate(http_request_duration_seconds_bucket[5m])) by (le, job)
+          ) > 3
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p99 latency on {{ $labels.job }}"
+          description: "p99 latency is {{ $value }}s (threshold: 3s)"
+
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total{namespace="nyayaone"}[15m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pod {{ $labels.pod }} is crash looping"
+
+  # ─── AI Service Alerts ──────────────────────────────────────────────────────
+  - name: nyayaone.ai.performance
+    rules:
+      - alert: AIServiceLatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            rate(ai_inference_duration_seconds_bucket[5m])
+          ) > 30
+        for: 5m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "AI service inference latency too high"
+          description: "95th percentile AI inference time is {{ $value }}s"
+
+      - alert: OpenAIRateLimitApproaching
+        expr: azure_openai_remaining_tokens < 1000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Azure OpenAI token limit approaching"
+
+      - alert: VectorSearchDegraded
+        expr: azure_search_query_success_rate < 0.95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Azure AI Search success rate degraded"
+
+  # ─── Security Alerts ────────────────────────────────────────────────────────
+  - name: nyayaone.security
+    rules:
+      - alert: HighAuthFailureRate
+        expr: |
+          sum(rate(auth_login_failures_total[5m])) > 50
+        for: 2m
+        labels:
+          severity: critical
+          team: security
+        annotations:
+          summary: "High authentication failure rate — possible brute force"
+          description: "Login failures: {{ $value }}/s in the last 5 minutes"
+
+      - alert: UnauthorizedAccessAttempts
+        expr: |
+          sum(rate(http_requests_total{status="403"}[5m])) > 20
+        for: 2m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "High rate of unauthorized access attempts"
+
+      - alert: AuditLogIngestionFailure
+        expr: nyayaone_audit_log_write_errors_total > 0
+        for: 1m
+        labels:
+          severity: critical
+          team: security
+        annotations:
+          summary: "CRITICAL: Audit log write failures detected"
+          description: "Immutable audit logs failing to write — compliance risk"
+
+      - alert: EvidenceTamperingDetected
+        expr: nyayaone_evidence_hash_mismatch_total > 0
+        for: 0m
+        labels:
+          severity: critical
+          team: security
+        annotations:
+          summary: "CRITICAL: Evidence hash mismatch — possible tampering"
+
+  # ─── Database Alerts ────────────────────────────────────────────────────────
+  - name: nyayaone.database
+    rules:
+      - alert: PostgreSQLHighConnections
+        expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL connection count is high ({{ $value | humanizePercentage }})"
+
+      - alert: PostgreSQLReplicationLag
+        expr: pg_replication_lag > 30
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL replication lag is {{ $value }}s"
+
+      - alert: RedisMemoryHigh
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage above 85%"
+
+  # ─── Business Alerts ───────────────────────────────────────────────────────
+  - name: nyayaone.business
+    rules:
+      - alert: EvidenceProcessingBacklog
+        expr: nyayaone_evidence_processing_queue_depth > 500
+        for: 10m
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "Evidence processing queue backlog: {{ $value }} items"
+
+      - alert: eDiscoveryProcessingStalled
+        expr: |
+          nyayaone_ediscovery_documents_processed_total
+          - nyayaone_ediscovery_documents_processed_total offset 30m == 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "eDiscovery processing appears stalled"

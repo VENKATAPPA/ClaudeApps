@@ -1,0 +1,240 @@
+name: SmartCity CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop, 'release/**']
+  pull_request:
+    branches: [main, develop]
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  NODE_VERSION: '20.x'
+  PYTHON_VERSION: '3.11'
+  ACR_NAME: ${{ vars.ACR_NAME }}
+  AKS_CLUSTER: ${{ vars.AKS_CLUSTER_NAME }}
+  RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+
+jobs:
+  # ── Test Backend ─────────────────────────────────────────────────────────────
+  test-backend:
+    name: Test .NET Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore Backend/SmartCity.API/SmartCity.API.csproj
+
+      - name: Build
+        run: dotnet build Backend/SmartCity.API/SmartCity.API.csproj -c Release --no-restore
+
+      - name: Test
+        run: dotnet test Backend/ --no-build --verbosity normal --collect:"XPlat Code Coverage"
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          fail_ci_if_error: false
+
+  # ── Test Frontend ─────────────────────────────────────────────────────────────
+  test-frontend:
+    name: Test Frontend Apps
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [PublicPortal, AdminPortal]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+
+      - name: Install
+        run: npm ci
+        working-directory: ${{ matrix.app }}
+
+      - name: Build
+        run: npm run build
+        working-directory: ${{ matrix.app }}
+
+  # ── Test AI Service ───────────────────────────────────────────────────────────
+  test-ai:
+    name: Test AI Service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+          cache-dependency-path: Backend/SmartCity.AI/requirements.txt
+
+      - name: Install
+        run: pip install -r requirements.txt
+        working-directory: Backend/SmartCity.AI
+
+      - name: Test
+        run: python -m pytest tests/ -v --tb=short
+        working-directory: Backend/SmartCity.AI
+
+  # ── Security Scan ─────────────────────────────────────────────────────────────
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    needs: [test-backend, test-frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  # ── Build & Push Docker Images ────────────────────────────────────────────────
+  build-images:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: [test-backend, test-frontend, test-ai]
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')
+    outputs:
+      image-tag: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: ACR login
+        run: az acr login --name ${{ env.ACR_NAME }}
+
+      - name: Set image tag
+        id: meta
+        run: echo "version=$(git rev-parse --short HEAD)-$(date +%Y%m%d%H%M%S)" >> $GITHUB_OUTPUT
+
+      - name: Build & push API image
+        run: |
+          docker build -f DevOps/Docker/Dockerfile.api \
+            -t ${{ env.ACR_NAME }}.azurecr.io/smartcity-api:${{ steps.meta.outputs.version }} \
+            -t ${{ env.ACR_NAME }}.azurecr.io/smartcity-api:latest .
+          docker push ${{ env.ACR_NAME }}.azurecr.io/smartcity-api:${{ steps.meta.outputs.version }}
+          docker push ${{ env.ACR_NAME }}.azurecr.io/smartcity-api:latest
+
+      - name: Build & push AI image
+        run: |
+          docker build -f Backend/SmartCity.AI/Dockerfile \
+            -t ${{ env.ACR_NAME }}.azurecr.io/smartcity-ai:${{ steps.meta.outputs.version }} \
+            -t ${{ env.ACR_NAME }}.azurecr.io/smartcity-ai:latest Backend/SmartCity.AI/
+          docker push ${{ env.ACR_NAME }}.azurecr.io/smartcity-ai:${{ steps.meta.outputs.version }}
+          docker push ${{ env.ACR_NAME }}.azurecr.io/smartcity-ai:latest
+
+      - name: Build & push portal images
+        run: |
+          for app in PublicPortal AdminPortal; do
+            NAME=$(echo $app | tr '[:upper:]' '[:lower:]' | sed 's/portal/-portal/')
+            docker build -f DevOps/Docker/Dockerfile.portal \
+              -t ${{ env.ACR_NAME }}.azurecr.io/smartcity-${NAME}:${{ steps.meta.outputs.version }} \
+              $app/
+            docker push ${{ env.ACR_NAME }}.azurecr.io/smartcity-${NAME}:${{ steps.meta.outputs.version }}
+          done
+
+  # ── Deploy to Staging ──────────────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: build-images
+    environment: staging
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ env.AKS_CLUSTER }}
+
+      - name: Run DB migrations
+        run: |
+          kubectl run dbup-migration \
+            --image=${{ env.ACR_NAME }}.azurecr.io/smartcity-dbup:${{ needs.build-images.outputs.image-tag }} \
+            --restart=Never \
+            --env="ConnectionStrings__DefaultConnection=${{ secrets.DB_CONNECTION_STRING }}" \
+            --namespace=smartcity
+          kubectl wait --for=condition=complete --timeout=300s job/dbup-migration -n smartcity || true
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install smartcity DevOps/HelmCharts/smartcity \
+            --namespace smartcity \
+            --set global.imageTag=${{ needs.build-images.outputs.image-tag }} \
+            --set global.acrName=${{ env.ACR_NAME }} \
+            --set environment=staging \
+            --wait --timeout=10m
+
+      - name: Health check
+        run: |
+          kubectl rollout status deployment/smartcity-api -n smartcity
+          kubectl rollout status deployment/smartcity-ai  -n smartcity
+
+  # ── Deploy to Production ───────────────────────────────────────────────────────
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [build-images, deploy-staging]
+    environment: production
+    if: startsWith(github.ref, 'refs/heads/release/')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS_PROD }}
+
+      - name: Set AKS context (prod)
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ vars.AZURE_RESOURCE_GROUP_PROD }}
+          cluster-name: ${{ vars.AKS_CLUSTER_NAME_PROD }}
+
+      - name: Blue/Green deploy
+        run: |
+          helm upgrade --install smartcity DevOps/HelmCharts/smartcity \
+            --namespace smartcity \
+            --set global.imageTag=${{ needs.build-images.outputs.image-tag }} \
+            --set global.acrName=${{ env.ACR_NAME }} \
+            --set environment=production \
+            --set replicaCount.api=5 \
+            --set replicaCount.portal=3 \
+            --atomic --wait --timeout=15m
+
+      - name: Notify Slack
+        if: always()
+        uses: slackapi/slack-github-action@v1.27.0
+        with:
+          payload: |
+            { "text": "SmartCity production deploy ${{ job.status == 'success' && '✅ SUCCEEDED' || '❌ FAILED' }} — tag: ${{ needs.build-images.outputs.image-tag }}" }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}

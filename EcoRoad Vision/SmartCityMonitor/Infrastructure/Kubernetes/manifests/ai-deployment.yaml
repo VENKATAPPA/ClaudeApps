@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartcity-ai
+  namespace: smartcity
+  labels:
+    app: smartcity-ai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: smartcity-ai
+  template:
+    metadata:
+      labels:
+        app: smartcity-ai
+    spec:
+      tolerations:
+        - key: "nvidia.com/gpu"
+          operator: "Equal"
+          value: "present"
+          effect: "NoSchedule"
+      containers:
+        - name: ai-service
+          image: $(ACR_NAME).azurecr.io/smartcity-ai:$(IMAGE_TAG)
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MODEL_PATH
+              value: "/app/models/yolov8_smartcity.onnx"
+            - name: CONFIDENCE_THRESHOLD
+              value: "0.45"
+            - name: LOG_LEVEL
+              value: "INFO"
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "2Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+              nvidia.com/gpu: "1"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          volumeMounts:
+            - name: ai-models
+              mountPath: /app/models
+              readOnly: true
+      volumes:
+        - name: ai-models
+          persistentVolumeClaim:
+            claimName: ai-models-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartcity-ai
+  namespace: smartcity
+spec:
+  selector:
+    app: smartcity-ai
+  ports:
+    - port: 8000
+      targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ai-models-pvc
+  namespace: smartcity
+spec:
+  accessModes:
+    - ReadOnlyMany
+  storageClassName: azurefile
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,46 @@
+{
+  "index_patterns": ["nyayaone-audit-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 2,
+      "number_of_replicas": 1,
+      "codec": "best_compression",
+      "index.lifecycle.name": "nyayaone-audit-policy",
+      "index.lifecycle.rollover_alias": "nyayaone-audit"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp":   { "type": "date" },
+        "request_id":   { "type": "keyword" },
+        "tenant_id":    { "type": "keyword" },
+        "user_id":      { "type": "keyword" },
+        "http_method":  { "type": "keyword" },
+        "http_path":    { "type": "keyword" },
+        "http_status":  { "type": "short" },
+        "duration_ms":  { "type": "float" },
+        "client_ip":    { "type": "ip" },
+        "log_level":    { "type": "keyword" },
+        "logger_name":  { "type": "keyword" },
+        "service_name": { "type": "keyword" },
+        "message":      { "type": "text", "analyzer": "standard" },
+        "signature":    { "type": "keyword", "index": false },
+        "tags":         { "type": "keyword" },
+        "k8s_pod":      { "type": "keyword" },
+        "k8s_namespace":{ "type": "keyword" },
+        "k8s_node":     { "type": "keyword" },
+        "app_name":     { "type": "keyword" },
+        "geoip": {
+          "properties": {
+            "country_name":  { "type": "keyword" },
+            "country_code2": { "type": "keyword" },
+            "city_name":     { "type": "keyword" },
+            "location": {
+              "type": "geo_point"
+            }
+          }
+        }
+      }
+    }
+  }
+}

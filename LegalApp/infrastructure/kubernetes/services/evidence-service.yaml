@@ -1,0 +1,139 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: evidence-service
+  namespace: nyayaone
+  labels:
+    app: evidence-service
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: evidence-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels:
+        app: evidence-service
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8083"
+    spec:
+      serviceAccountName: nyayaone-workload-identity
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: evidence-service
+      containers:
+        - name: evidence-service
+          image: nyayaone.azurecr.io/evidence-service:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8083
+              name: http
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: AZURE_KEYVAULT_NAME
+              value: nyayaone-production-kv
+            - name: ConnectionStrings__Postgres
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-db-secret
+                  key: connection-string
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-redis-secret
+                  key: connection-string
+            - name: Azure__StorageConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-storage-secret
+                  key: connection-string
+            - name: Azure__ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-servicebus-secret
+                  key: connection-string
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits:   { cpu: 2000m, memory: 4Gi }
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8083 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8083 }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      imagePullSecrets:
+        - name: acr-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: evidence-service
+  namespace: nyayaone
+spec:
+  selector:
+    app: evidence-service
+  ports:
+    - port: 8083
+      targetPort: http
+      name: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: evidence-service
+  namespace: nyayaone
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: evidence-service
+  minReplicas: 3
+  maxReplicas: 15
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 65 }
+    - type: Resource
+      resource:
+        name: memory
+        target: { type: Utilization, averageUtilization: 75 }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: evidence-service
+  namespace: nyayaone
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: evidence-service

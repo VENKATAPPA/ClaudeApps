@@ -1,0 +1,392 @@
+@{
+    ViewData["Title"] = "TVS Real Estate Consultants - Your Smile, Our Life";
+    var featured = ViewBag.Featured as List<TVS.RealEstate.Shared.DTOs.PropertyListDto> ?? new();
+    var testimonials = ViewBag.Testimonials as List<TVS.RealEstate.Shared.DTOs.TestimonialDto> ?? new();
+    var projects = ViewBag.Projects as List<TVS.RealEstate.Shared.DTOs.ProjectDto> ?? new();
+}
+
+<!-- Hero Section -->
+<section class="tvs-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <p class="text-gold fw-semibold mb-2" style="font-size:0.9rem;letter-spacing:2px;">TRUSTED SINCE 2015</p>
+                <h1 class="hero-title">Find Your <span>Dream Property</span> in Bangalore</h1>
+                <p class="hero-sub">ನಾವು ನಿಮ್ಮ ಭವಿಷ್ಯಕ್ಕೆ ಸಹಕರಿಸುತ್ತೇವೆ — We help build your future</p>
+                <div class="hero-stats">
+                    <div><div class="hero-stat-num">5000+</div><div class="hero-stat-label">Properties</div></div>
+                    <div><div class="hero-stat-num">2000+</div><div class="hero-stat-label">Happy Clients</div></div>
+                    <div><div class="hero-stat-num">10+</div><div class="hero-stat-label">Years Experience</div></div>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <!-- Search Box -->
+                <div class="tvs-search-box">
+                    <ul class="nav search-tabs mb-3" id="searchTabs">
+                        <li class="nav-item"><a class="nav-link active" href="#" data-type="Buy">Buy</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-type="Rent">Rent</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-type="Commercial">Commercial</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-type="Agricultural">Agricultural</a></li>
+                    </ul>
+                    <form asp-controller="Properties" asp-action="Search" method="get" id="heroSearchForm">
+                        <input type="hidden" name="listingType" id="searchListingType" value="0" />
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <input class="form-control tvs-search-input" name="keyword" placeholder="Search by locality, project, or keyword..." />
+                            </div>
+                            <div class="col-md-6">
+                                <select class="form-select tvs-search-input" name="City">
+                                    <option value="">Select City</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                    <option value="Mysore">Mysore</option>
+                                    <option value="Hubli">Hubli</option>
+                                    <option value="Mangalore">Mangalore</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <select class="form-select tvs-search-input" name="BHKType">
+                                    <option value="">Any BHK</option>
+                                    <option value="1">1 BHK</option>
+                                    <option value="2">2 BHK</option>
+                                    <option value="3">3 BHK</option>
+                                    <option value="4">4 BHK</option>
+                                    <option value="0">Studio</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn-search-main">
+                                    <i class="fas fa-search me-2"></i>Search Properties
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="tvs-services section-pad">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p class="text-gold fw-semibold mb-1" style="font-size:0.85rem;letter-spacing:2px;">WHAT WE OFFER</p>
+            <h2 class="tvs-section-title" style="color:#fff;">ನಮ್ಮ <span>ಸೇವೆಗಳು</span></h2>
+            <div class="tvs-section-divider mx-auto"></div>
+            <p class="tvs-section-sub" style="color:#aaa;">Comprehensive real estate services tailored for you</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-2 col-md-4 col-6">
+                <a asp-controller="Properties" asp-action="Buy" class="text-decoration-none">
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-home"></i></div>
+                        <div class="service-title">ಕನಸಿನ ಮನೆಗಳು</div>
+                        <div class="service-desc">Dream Homes</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <a asp-controller="Properties" asp-action="Agricultural" class="text-decoration-none">
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-seedling"></i></div>
+                        <div class="service-title">ಕೃಷಿ ಜಮೀನುಗಳು</div>
+                        <div class="service-desc">Agricultural Lands</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <a asp-controller="Properties" asp-action="Commercial" class="text-decoration-none">
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-building"></i></div>
+                        <div class="service-title">ವಾಣಿಜ್ಯ ಸ್ಥಳಗಳು</div>
+                        <div class="service-desc">Commercial Spaces</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <a asp-controller="Properties" asp-action="Buy" class="text-decoration-none">
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-search"></i></div>
+                        <div class="service-title">ಖರೀದಿ ಸಹಾಯ</div>
+                        <div class="service-desc">Buying Assistance</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <a href="#" class="text-decoration-none">
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-handshake"></i></div>
+                        <div class="service-title">ಮಾರಾಟ ಸಹಾಯ</div>
+                        <div class="service-desc">Selling Assistance</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <a asp-controller="Home" asp-action="EMICalculator" class="text-decoration-none">
+                    <div class="service-card">
+                        <div class="service-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="service-title">ಸ್ಮಾರ್ಟ್ ಹೂಡಿಕೆ</div>
+                        <div class="service-desc">Smart Investments</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Properties -->
+@if (featured.Any())
+{
+<section class="section-pad bg-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <p class="text-gold fw-semibold mb-1" style="font-size:0.85rem;letter-spacing:2px;">HAND-PICKED FOR YOU</p>
+                <h2 class="tvs-section-title">Featured <span>Properties</span></h2>
+                <div class="tvs-section-divider"></div>
+            </div>
+            <a asp-controller="Properties" asp-action="Buy" class="tvs-btn-dark d-none d-md-inline-block">View All <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var p in featured)
+            {
+            <div class="col-lg-3 col-md-6">
+                <div class="tvs-property-card">
+                    <div class="property-img-wrap">
+                        <img src="@(string.IsNullOrEmpty(p.PrimaryImage) ? "/images/placeholder-property.jpg" : p.PrimaryImage)" alt="@p.Title" loading="lazy" />
+                        @{
+                            var badgeClass = p.ListingType == TVS.RealEstate.Shared.ListingType.Rent ? "property-badge property-badge-rent"
+                                : p.PropertyType == TVS.RealEstate.Shared.PropertyType.Commercial ? "property-badge property-badge-commercial"
+                                : p.PropertyType == TVS.RealEstate.Shared.PropertyType.Agricultural ? "property-badge property-badge-agri"
+                                : "property-badge";
+                            var badgeText = p.ListingType == TVS.RealEstate.Shared.ListingType.Rent ? "For Rent"
+                                : p.PropertyType == TVS.RealEstate.Shared.PropertyType.Agricultural ? "Agricultural"
+                                : p.PropertyType == TVS.RealEstate.Shared.PropertyType.Commercial ? "Commercial"
+                                : "For Sale";
+                        }
+                        <span class="@badgeClass">@badgeText</span>
+                        @if (p.IsVerified) { <span class="badge-verified"><i class="fas fa-check-circle me-1"></i>Verified</span> }
+                        @if (p.IsFeatured) { <span class="badge-featured"><i class="fas fa-star me-1"></i>Featured</span> }
+                    </div>
+                    <div class="property-card-body">
+                        <div class="property-price">@p.PriceLabel</div>
+                        <a asp-controller="Properties" asp-action="Detail" asp-route-slug="@p.Slug" class="text-decoration-none">
+                            <div class="property-title">@p.Title</div>
+                        </a>
+                        <div class="property-location"><i class="fas fa-map-marker-alt text-gold me-1"></i>@p.Locality, @p.City</div>
+                        <div class="property-meta">
+                            @if (p.Bedrooms > 0) { <span><i class="fas fa-bed"></i> @p.Bedrooms Bed</span> }
+                            @if (p.Bathrooms > 0) { <span><i class="fas fa-bath"></i> @p.Bathrooms Bath</span> }
+                            @if (p.AreaSqft > 0) { <span><i class="fas fa-vector-square"></i> @p.AreaSqft.ToString("N0") sqft</span> }
+                        </div>
+                    </div>
+                    <div class="property-card-footer">
+                        <div class="agent-mini">
+                            <i class="fas fa-user-circle text-gold" style="font-size:1.5rem;"></i>
+                            <span>@p.AgentName</span>
+                        </div>
+                        <a asp-controller="Properties" asp-action="Detail" asp-route-slug="@p.Slug" class="tvs-btn-gold" style="font-size:0.78rem;padding:5px 12px;">View <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+        <div class="text-center mt-4 d-md-none">
+            <a asp-controller="Properties" asp-action="Buy" class="tvs-btn-dark">View All Properties <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+</section>
+}
+
+<!-- Stats Banner -->
+<section class="tvs-stats-banner">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="5000" data-suffix="+">5000+</div>
+                    <div class="stat-label">Properties Listed</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="2000" data-suffix="+">2000+</div>
+                    <div class="stat-label">Happy Families</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="10" data-suffix="+">10+</div>
+                    <div class="stat-label">Years Experience</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="500" data-suffix="+">500+</div>
+                    <div class="stat-label">Crores Transacted</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Projects -->
+@if (projects.Any())
+{
+<section class="section-pad" style="background:#f8f8f8;">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <p class="text-gold fw-semibold mb-1" style="font-size:0.85rem;letter-spacing:2px;">NEW LAUNCHES</p>
+                <h2 class="tvs-section-title">Featured <span>Projects</span></h2>
+                <div class="tvs-section-divider"></div>
+            </div>
+            <a asp-controller="Projects" asp-action="Index" class="tvs-btn-dark d-none d-md-inline-block">All Projects <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var pr in projects)
+            {
+            <div class="col-lg-4 col-md-6">
+                <div class="project-card">
+                    <div style="position:relative;overflow:hidden;height:230px;">
+                        <img src="@(string.IsNullOrEmpty(pr.PrimaryImage) ? "/images/placeholder-project.jpg" : pr.PrimaryImage)" alt="@pr.Name" class="project-img" style="width:100%;height:100%;object-fit:cover;" />
+                        @{
+                            var statusClass = pr.Status == TVS.RealEstate.Shared.ProjectStatus.Upcoming ? "status-upcoming"
+                                : pr.Status == TVS.RealEstate.Shared.ProjectStatus.UnderConstruction ? "status-under-construction" : "status-ready";
+                            var statusText = pr.Status == TVS.RealEstate.Shared.ProjectStatus.Upcoming ? "Upcoming"
+                                : pr.Status == TVS.RealEstate.Shared.ProjectStatus.UnderConstruction ? "Under Construction" : "Ready to Move";
+                        }
+                        <span class="project-status-badge @statusClass" style="position:absolute;top:12px;left:12px;">@statusText</span>
+                        @if (pr.IsReraRegistered) { <span class="project-rera" style="position:absolute;top:12px;right:12px;">RERA Registered</span> }
+                    </div>
+                    <div class="p-3">
+                        <div class="project-price">₹@(pr.MinPrice >= 10000000 ? $"{pr.MinPrice/10000000:0.##} Cr" : $"{pr.MinPrice/100000:0.##} L") - @(pr.MaxPrice >= 10000000 ? $"{pr.MaxPrice/10000000:0.##} Cr" : $"{pr.MaxPrice/100000:0.##} L")</div>
+                        <a asp-controller="Projects" asp-action="Detail" asp-route-slug="@pr.Slug" class="text-decoration-none">
+                            <h5 class="mt-1 mb-1" style="font-weight:700;color:#111;">@pr.Name</h5>
+                        </a>
+                        <p class="text-muted mb-2" style="font-size:0.85rem;"><i class="fas fa-map-marker-alt text-gold me-1"></i>@pr.Location, @pr.City</p>
+                        @if (!string.IsNullOrEmpty(pr.BHKConfig)) { <p class="mb-2" style="font-size:0.82rem;color:#555;"><i class="fas fa-home text-gold me-1"></i>@pr.BHKConfig</p> }
+                        <p class="mb-2" style="font-size:0.82rem;color:#555;"><i class="fas fa-user-tie text-gold me-1"></i>By @pr.Developer</p>
+                        <a asp-controller="Projects" asp-action="Detail" asp-route-slug="@pr.Slug" class="tvs-btn-gold w-100 text-center mt-1" style="font-size:0.85rem;">View Project</a>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</section>
+}
+
+<!-- Why Choose TVS -->
+<section class="section-pad bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p class="text-gold fw-semibold mb-1" style="font-size:0.85rem;letter-spacing:2px;">WHY TVS?</p>
+            <h2 class="tvs-section-title">Why Choose <span>Us?</span></h2>
+            <div class="tvs-section-divider mx-auto"></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4 rounded" style="border:1px solid #f0f0f0;">
+                    <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#c9a227,#a07d15);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem;color:#000;">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5 style="font-weight:700;">100% Verified</h5>
+                    <p class="text-muted" style="font-size:0.88rem;">All properties are physically verified and legally cleared before listing.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4 rounded" style="border:1px solid #f0f0f0;">
+                    <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#c9a227,#a07d15);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem;color:#000;">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <h5 style="font-weight:700;">Best Price</h5>
+                    <p class="text-muted" style="font-size:0.88rem;">We negotiate the best market price for every buyer and seller we work with.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4 rounded" style="border:1px solid #f0f0f0;">
+                    <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#c9a227,#a07d15);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem;color:#000;">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <h5 style="font-weight:700;">Legal Support</h5>
+                    <p class="text-muted" style="font-size:0.88rem;">End-to-end documentation, legal checks, and registration support.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4 rounded" style="border:1px solid #f0f0f0;">
+                    <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#c9a227,#a07d15);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:1.8rem;color:#000;">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h5 style="font-weight:700;">24/7 Support</h5>
+                    <p class="text-muted" style="font-size:0.88rem;">Our dedicated team is always available to answer your queries.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+@if (testimonials.Any())
+{
+<section class="tvs-testimonials section-pad">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p class="text-gold fw-semibold mb-1" style="font-size:0.85rem;letter-spacing:2px;">CLIENT STORIES</p>
+            <h2 class="tvs-section-title">What Our <span>Clients Say</span></h2>
+            <div class="tvs-section-divider mx-auto"></div>
+        </div>
+        <div class="row g-4">
+            @foreach (var t in testimonials.Take(3))
+            {
+            <div class="col-lg-4 col-md-6">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">
+                        @for (int i = 0; i < t.Rating; i++) { <i class="fas fa-star"></i> }
+                    </div>
+                    <p class="testimonial-text">"@t.Content"</p>
+                    <div class="testimonial-author">
+                        <img src="@(string.IsNullOrEmpty(t.Photo) ? "/images/placeholder-avatar.jpg" : t.Photo)" alt="@t.Name" />
+                        <div>
+                            <div class="author-name">@t.Name</div>
+                            <div class="author-type">@t.PropertyType · @t.City</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</section>
+}
+
+<!-- CTA Section -->
+<section style="background:linear-gradient(135deg,#0a0a0a,#1a1a1a);padding:70px 0;">
+    <div class="container text-center">
+        <h2 style="color:#fff;font-weight:800;font-size:2.2rem;">Ready to Find Your <span style="color:#c9a227;">Dream Property?</span></h2>
+        <p style="color:#aaa;font-size:1.05rem;margin:16px 0 30px;">Let our expert consultants help you navigate Bangalore's real estate market.</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a asp-controller="Home" asp-action="Contact" class="tvs-btn-gold" style="padding:14px 32px;font-size:1rem;">
+                <i class="fas fa-phone-alt me-2"></i>Talk to an Expert
+            </a>
+            <a asp-controller="Properties" asp-action="PostProperty" class="tvs-btn-dark" style="padding:14px 32px;font-size:1rem;">
+                <i class="fas fa-plus-circle me-2"></i>List Your Property Free
+            </a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+document.querySelectorAll('.search-tabs .nav-link').forEach(tab => {
+    tab.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.search-tabs .nav-link').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        const types = { Buy: 0, Rent: 1, Commercial: 2, Agricultural: 2 };
+        const ptypes = { Commercial: 1, Agricultural: 2 };
+        document.getElementById('searchListingType').value = types[this.dataset.type] ?? 0;
+    });
+});
+</script>
+}

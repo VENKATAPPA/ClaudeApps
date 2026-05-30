@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\MobileApp\\\\src\\\\screens\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\MobileApp\\\\src\\\\components\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\MobileApp\\\\src\\\\services\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\MobileApp\\\\src\\\\store\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\MobileApp\\\\src\\\\utils\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\MobileApp\\\\src\\\\navigation\" 2>&1; echo \"MobileApp dirs created\")",
+      "Bash(Copy-Item \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\PublicPortal\\\\src\\\\store\\\\authSlice.ts\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\AdminPortal\\\\src\\\\store\\\\\" 2>&1; Copy-Item \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\PublicPortal\\\\src\\\\services\\\\api.ts\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\AdminPortal\\\\src\\\\services\\\\\")",
+      "Bash(Copy-Item \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\PublicPortal\\\\src\\\\services\\\\signalrService.ts\" \"d:\\\\Claude Apps\\\\EcoRoad Vision\\\\SmartCityMonitor\\\\AdminPortal\\\\src\\\\services\\\\\" 2>&1; echo \"Admin files copied\")"
+    ],
+    "additionalDirectories": [
+      "d:\\Claude Apps\\EcoRoad Vision\\SmartCityMonitor\\MobileApp\\src"
+    ]
+  }
+}

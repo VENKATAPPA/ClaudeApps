@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "name": "TVS Skyline Gardens",
+    "slug": "tvs-skyline-gardens",
+    "developer": "TVS Developers",
+    "location": "Rajarajeshwari Nagar",
+    "city": "Bangalore",
+    "minPrice": 5500000,
+    "maxPrice": 8500000,
+    "minPriceLabel": "₹55 L",
+    "maxPriceLabel": "₹85 L",
+    "bhkConfig": "2 BHK, 3 BHK",
+    "status": "Under Construction",
+    "totalUnits": 240,
+    "isReraRegistered": true,
+    "reraNumber": "PRM/KA/RERA/1251/446/PR/201223/005781",
+    "launchDate": "2023-06-01",
+    "possessionDate": "2026-12-31",
+    "description": "A premium residential project offering 2 and 3 BHK apartments with world-class amenities. Located in the fast-developing RR Nagar corridor with excellent connectivity to NICE Road, metro, and key business districts.",
+    "primaryImage": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80",
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80",
+      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80"
+    ],
+    "amenities": ["Swimming Pool", "Gym", "Club House", "Children Play Area", "Landscaped Gardens", "24/7 Security", "Power Backup", "Indoor Games Room", "Yoga Deck"],
+    "highlights": [
+      "RERA Registered",
+      "5 mins from NICE Road",
+      "Green Building Certified",
+      "Vastu Compliant"
+    ],
+    "completionPercent": 45
+  },
+  {
+    "id": 2,
+    "name": "TVS Green Valley",
+    "slug": "tvs-green-valley",
+    "developer": "TVS Developers",
+    "location": "Sarjapur Road",
+    "city": "Bangalore",
+    "minPrice": 6800000,
+    "maxPrice": 12000000,
+    "minPriceLabel": "₹68 L",
+    "maxPriceLabel": "₹1.2 Cr",
+    "bhkConfig": "2 BHK, 3 BHK, 4 BHK",
+    "status": "Upcoming",
+    "totalUnits": 180,
+    "isReraRegistered": true,
+    "reraNumber": "PRM/KA/RERA/1251/446/PR/201223/005782",
+    "launchDate": "2024-03-01",
+    "possessionDate": "2027-06-30",
+    "description": "Eco-friendly residential community surrounded by lush greenery. Features solar-powered common areas, rainwater harvesting, and organic community garden. Designed for sustainable living without compromising on luxury.",
+    "primaryImage": "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80",
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
+    ],
+    "amenities": ["Solar Panels", "Rainwater Harvesting", "Organic Garden", "Swimming Pool", "Gym", "Club House", "EV Charging", "Amphitheatre", "Jogging Track"],
+    "highlights": [
+      "RERA Registered",
+      "Eco-Certified",
+      "Near Sarjapur IT Corridor",
+      "Zero Water Discharge"
+    ],
+    "completionPercent": 10
+  },
+  {
+    "id": 3,
+    "name": "TVS Business Hub",
+    "slug": "tvs-business-hub",
+    "developer": "TVS Developers",
+    "location": "Electronic City",
+    "city": "Bangalore",
+    "minPrice": 8500000,
+    "maxPrice": 35000000,
+    "minPriceLabel": "₹85 L",
+    "maxPriceLabel": "₹3.5 Cr",
+    "bhkConfig": "Office 500–5000 sqft",
+    "status": "Under Construction",
+    "totalUnits": 120,
+    "isReraRegistered": true,
+    "reraNumber": "PRM/KA/RERA/1251/446/PR/201223/005783",
+    "launchDate": "2023-09-01",
+    "possessionDate": "2026-06-30",
+    "description": "State-of-the-art commercial complex with Grade A office spaces, retail outlets, and food court. Premium investment opportunity in the IT corridor of Bangalore. LEED Platinum certified building.",
+    "primaryImage": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80",
+      "https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&q=80"
+    ],
+    "amenities": ["Conference Rooms", "Food Court", "Retail Shops", "Basement Parking", "24/7 Security", "Power Backup", "High-Speed Internet", "Cafeteria"],
+    "highlights": [
+      "RERA Registered",
+      "LEED Platinum Certified",
+      "Walking distance to IT Parks",
+      "Metro Connectivity"
+    ],
+    "completionPercent": 60
+  }
+]

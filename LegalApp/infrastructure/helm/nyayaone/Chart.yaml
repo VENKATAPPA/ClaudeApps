@@ -1,0 +1,24 @@
+apiVersion: v2
+name: nyayaone
+description: NyayaOne AI — Legal Intelligence Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - legal
+  - ai
+  - ediscovery
+  - compliance
+home: https://nyayaone.ai
+maintainers:
+  - name: NyayaOne Platform Team
+    email: platform@nyayaone.ai
+dependencies:
+  - name: postgresql
+    version: "15.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+  - name: redis
+    version: "19.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p apps/web/src/app apps/web/src/components/ui apps/web/src/components/layout apps/web/src/components/dashboard apps/web/src/components/evidence apps/web/src/components/investigation apps/web/src/components/ediscovery apps/web/src/components/copilot apps/web/src/lib apps/web/src/store apps/web/src/types apps/web/src/hooks apps/web/public)",
+      "Bash(mkdir -p apps/mobile/src/screens apps/mobile/src/components apps/mobile/src/navigation)",
+      "Bash(mkdir -p services/api-gateway services/case-service services/ediscovery-service services/evidence-service services/identity-service services/compliance-service services/investigation-service services/notification-service services/audit-service)",
+      "Bash(mkdir -p ai-services/ocr-service ai-services/nlp-service ai-services/rag-service ai-services/vision-service)",
+      "Bash(mkdir -p infrastructure/terraform/modules infrastructure/kubernetes/namespaces infrastructure/kubernetes/services infrastructure/helm/nyayaone/templates infrastructure/docker)"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+# Terraform configuration for CineBuzz AI - Development environment
+
+terraform {
+  required_version = ">= 1.0"
+}
+
+# Create terraform.tfvars file with your values
+# Example values:
+# db_admin_username = "sqladmin"
+# db_admin_password = "YourSecurePassword123!"

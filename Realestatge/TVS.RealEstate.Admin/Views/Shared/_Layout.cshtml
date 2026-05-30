@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TVS Admin Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <!-- Sidebar -->
+    <div class="admin-sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-tvs">TVS</span>
+            <div>
+                <div class="brand-title">Real Estate</div>
+                <div class="brand-sub">Admin Portal</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-group-label">MAIN</div>
+            <a asp-controller="Dashboard" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+            </a>
+            <div class="nav-group-label mt-3">PROPERTIES</div>
+            <a asp-controller="Properties" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Properties" ? "active" : "")">
+                <i class="fas fa-home"></i><span>All Properties</span>
+            </a>
+            <a asp-controller="Properties" asp-action="Create" class="sidebar-link">
+                <i class="fas fa-plus-circle"></i><span>Add Property</span>
+            </a>
+            <a asp-controller="Projects" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Projects" ? "active" : "")">
+                <i class="fas fa-city"></i><span>New Projects</span>
+            </a>
+            <div class="nav-group-label mt-3">USERS</div>
+            <a asp-controller="Users" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "active" : "")">
+                <i class="fas fa-users"></i><span>Users</span>
+            </a>
+            <a asp-controller="Agents" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Agents" ? "active" : "")">
+                <i class="fas fa-user-tie"></i><span>Agents</span>
+            </a>
+            <div class="nav-group-label mt-3">CRM</div>
+            <a asp-controller="Enquiries" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Enquiries" ? "active" : "")">
+                <i class="fas fa-envelope"></i><span>Enquiries</span>
+                @{
+                    var newCount = ViewBag.NewEnquiryCount as int? ?? 0;
+                    if (newCount > 0)
+                    {
+                    <span class="badge-new">@newCount</span>
+                    }
+                }
+            </a>
+            <a asp-controller="Testimonials" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Testimonials" ? "active" : "")">
+                <i class="fas fa-star"></i><span>Testimonials</span>
+            </a>
+            <div class="nav-group-label mt-3">ACCOUNT</div>
+            <a href="#" class="sidebar-link">
+                <i class="fas fa-cog"></i><span>Settings</span>
+            </a>
+            <a asp-controller="Auth" asp-action="Logout" class="sidebar-link text-danger">
+                <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-main" id="main">
+        <!-- Top Bar -->
+        <div class="admin-topbar">
+            <button class="btn btn-sm sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-title">@(ViewData["Title"] ?? "Dashboard")</div>
+            <div class="topbar-right">
+                <span style="font-size:0.85rem;color:#888;">Admin User</span>
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#c9a227,#a07d15);display:flex;align-items:center;justify-content:center;color:#000;font-weight:700;font-size:0.9rem;margin-left:10px;">A</div>
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div class="admin-content">
+            @if (TempData["Success"] != null)
+            {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            }
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+        document.getElementById('main').classList.toggle('expanded');
+    }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

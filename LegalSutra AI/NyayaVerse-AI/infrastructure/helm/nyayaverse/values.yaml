@@ -1,0 +1,135 @@
+global:
+  imageRegistry: nyayaverse.azurecr.io
+  imageTag: latest
+  imagePullPolicy: Always
+  environment: production
+  domain: nyayaverse.in
+
+# ── Image tags (override per service in CI/CD) ────────────────────────────────
+images:
+  apiGateway: api-gateway
+  identityService: identity-service
+  userService: user-service
+  aiChatService: ai-chat-service
+  aiReasoningService: ai-reasoning-service
+  legalSearchService: legal-search-service
+  ocrService: ocr-service
+  judgmentService: judgment-analysis-service
+  notificationService: notification-service
+  analyticsService: analytics-service
+  auditService: audit-service
+  documentService: document-service
+  courtService: court-integration-service
+  ragPipeline: rag-pipeline
+  webFrontend: nyayaverse-web
+
+# ── Replica counts ────────────────────────────────────────────────────────────
+replicaCount:
+  apiGateway: 2
+  identityService: 2
+  aiChatService: 3
+  aiReasoningService: 2
+  legalSearchService: 2
+  ragPipeline: 2
+  webFrontend: 2
+  default: 1
+
+# ── Resource limits ───────────────────────────────────────────────────────────
+resources:
+  apiGateway:
+    requests: { cpu: 200m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+  aiChatService:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: 1000m, memory: 1Gi }
+  aiReasoningService:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { cpu: 2000m, memory: 2Gi }
+  ragPipeline:
+    requests: { cpu: 500m, memory: 2Gi }
+    limits: { cpu: 2000m, memory: 4Gi }
+  default:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 300m, memory: 256Mi }
+
+# ── Azure settings ────────────────────────────────────────────────────────────
+azure:
+  openai:
+    endpoint: ""
+    deployment: "gpt-4o"
+    embeddingDeployment: "text-embedding-3-large"
+  blob:
+    containerName: "legal-documents"
+  formRecognizer:
+    endpoint: ""
+  keyVault:
+    name: "nyayaverse-kv"
+    tenantId: ""
+
+# ── JWT ───────────────────────────────────────────────────────────────────────
+jwt:
+  issuer: "NyayaVerse"
+  audience: "NyayaVerseClients"
+  accessTokenExpiryMinutes: 60
+  refreshTokenExpiryDays: 30
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+  hosts:
+    - host: api.nyayaverse.in
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: nyayaverse.in
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: nyayaverse-tls
+      hosts:
+        - nyayaverse.in
+        - api.nyayaverse.in
+
+# ── Dependencies (can disable for managed Azure services) ─────────────────────
+redis:
+  enabled: true
+  auth:
+    enabled: true
+  master:
+    persistence:
+      size: 10Gi
+
+mssql:
+  enabled: false  # Use Azure SQL Database in production
+
+qdrant:
+  enabled: true
+  persistence:
+    size: 50Gi
+
+neo4j:
+  enabled: true
+  persistence:
+    size: 20Gi
+
+# ── Monitoring ────────────────────────────────────────────────────────────────
+monitoring:
+  enabled: true
+  prometheus:
+    scrapeInterval: 30s
+  grafana:
+    enabled: true
+
+# ── Security ──────────────────────────────────────────────────────────────────
+security:
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+  networkPolicy:
+    enabled: true

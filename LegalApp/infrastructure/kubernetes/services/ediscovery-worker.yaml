@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ediscovery-worker
+  namespace: nyayaone
+  labels:
+    app: ediscovery-worker
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ediscovery-worker
+  template:
+    metadata:
+      labels:
+        app: ediscovery-worker
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: nyayaone-workload-identity
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: ediscovery-worker
+          image: nyayaone.azurecr.io/ediscovery-worker:latest
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: Azure__ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-servicebus-secret
+                  key: connection-string
+            - name: Services__OcrService
+              value: "http://ocr-service:8002"
+            - name: Services__RagService
+              value: "http://rag-service:8001"
+            - name: ConnectionStrings__Postgres
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-db-secret
+                  key: connection-string
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits:   { cpu: 2000m, memory: 4Gi }
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      imagePullSecrets:
+        - name: acr-secret
+---
+# KEDA ScaledObject — scale workers based on Service Bus queue depth
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: ediscovery-worker-scaler
+  namespace: nyayaone
+spec:
+  scaleTargetRef:
+    name: ediscovery-worker
+  minReplicaCount: 1
+  maxReplicaCount: 20
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: azure-servicebus
+      metadata:
+        queueName: evidence-analysis
+        messageCount: "10"     # 1 replica per 10 pending messages
+        connectionFromEnv: AZURE_SERVICEBUS_CONNECTION_STRING

@@ -1,0 +1,22 @@
+# NyayaVerse AI — Code Owners
+# Each path requires review from the designated team before merge to main
+
+# Global fallback
+*                           @nyayaverse/platform-team
+
+# Infrastructure requires infra team review
+/infrastructure/            @nyayaverse/infra-team
+/.github/workflows/         @nyayaverse/infra-team
+
+# AI/ML requires AI team review
+/src/ai/                    @nyayaverse/ai-team
+/src/backend/services/NyayaVerse.AIChatService/      @nyayaverse/ai-team
+/src/backend/services/NyayaVerse.AIReasoningService/ @nyayaverse/ai-team
+/src/backend/services/NyayaVerse.LegalSearchService/ @nyayaverse/ai-team
+
+# Security-sensitive services require security team review
+/src/backend/services/NyayaVerse.IdentityService/    @nyayaverse/security-team
+/src/backend/services/NyayaVerse.AuditService/       @nyayaverse/security-team
+
+# Database schema changes require DBA review
+/database/                  @nyayaverse/dba-team

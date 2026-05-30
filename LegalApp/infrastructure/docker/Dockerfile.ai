@@ -1,0 +1,49 @@
+# NyayaOne AI — Python AI Services Dockerfile
+# Supports: rag-service, ocr-service, vision-service
+
+FROM python:3.12-slim AS base
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PIP_NO_CACHE_DIR=1
+
+# System dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev \
+    libffi-dev \
+    libssl-dev \
+    build-essential \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# ─── Dependencies ─────────────────────────────────────────────────────────────
+FROM base AS deps
+COPY requirements.txt .
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Download spaCy model
+RUN python -m spacy download en_core_web_lg || true
+
+# ─── Production ───────────────────────────────────────────────────────────────
+FROM base AS runner
+
+# Create non-root user
+RUN groupadd -r nyayaone && useradd -r -g nyayaone nyayaone
+WORKDIR /app
+
+COPY --from=deps /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=deps /usr/local/bin /usr/local/bin
+COPY . .
+
+RUN chown -R nyayaone:nyayaone /app
+USER nyayaone
+
+EXPOSE 8001
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:8001/health || exit 1
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "4"]

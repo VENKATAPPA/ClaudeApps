@@ -1,0 +1,19 @@
+{{- if and .Values.persistence.ai.enabled (not .Values.persistence.ai.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: smartcity-ai-models
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: smartcity-ai
+    {{- include "smartcity.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.persistence.ai.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.ai.size }}
+  {{- if .Values.persistence.ai.storageClass }}
+  storageClassName: {{ .Values.persistence.ai.storageClass }}
+  {{- end }}
+{{- end }}

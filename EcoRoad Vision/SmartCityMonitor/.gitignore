@@ -1,0 +1,105 @@
+# .NET
+*.user
+*.suo
+.vs/
+bin/
+obj/
+*.nupkg
+*.snupkg
+.nuget/
+TestResults/
+*.coverage
+*.coveragexml
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.npm
+
+# React / Build
+/PublicPortal/build/
+/AdminPortal/build/
+/PublicPortal/dist/
+/AdminPortal/dist/
+*.tsbuildinfo
+
+# React Native
+/MobileApp/.expo/
+/MobileApp/android/build/
+/MobileApp/ios/build/
+/MobileApp/android/.gradle/
+/MobileApp/android/app/debug/
+/MobileApp/android/app/release/
+/MobileApp/ios/Pods/
+/MobileApp/*.keystore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.mypy_cache/
+.pytest_cache/
+*.onnx
+*.pt
+*.pth
+models/weights/
+
+# Docker
+.docker/
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+*.tfvars.json
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+appsettings.Development.json
+appsettings.Production.json
+secrets.json
+
+# Azure
+*.publishsettings
+PublishProfiles/
+
+# Kubernetes secrets
+*-secret.yaml
+*-secrets.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.idea/
+*.swp
+*.swo
+.vscode/launch.json
+
+# Logs
+*.log
+logs/

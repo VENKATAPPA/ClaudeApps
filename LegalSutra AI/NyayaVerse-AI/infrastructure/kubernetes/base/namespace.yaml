@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nyayaverse
+  labels:
+    app.kubernetes.io/name: nyayaverse
+    app.kubernetes.io/managed-by: helm
+    environment: production
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: nyayaverse-quota
+  namespace: nyayaverse
+spec:
+  hard:
+    requests.cpu: "20"
+    requests.memory: 40Gi
+    limits.cpu: "40"
+    limits.memory: 80Gi
+    pods: "100"
+    services: "50"

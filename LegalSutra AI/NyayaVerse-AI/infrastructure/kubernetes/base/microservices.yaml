@@ -1,0 +1,231 @@
+## ─── Identity Service ────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-service
+  namespace: nyayaverse
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: identity-service
+  template:
+    metadata:
+      labels:
+        app: identity-service
+    spec:
+      containers:
+        - name: identity-service
+          image: nyayaverse.azurecr.io/identity-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaverse-secrets
+                  key: sql-identity-connection
+            - name: Jwt__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaverse-secrets
+                  key: jwt-secret-key
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 15
+      imagePullSecrets:
+        - name: acr-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service
+  namespace: nyayaverse
+spec:
+  selector:
+    app: identity-service
+  ports:
+    - port: 8080
+      targetPort: 8080
+
+---
+## ─── AI Chat Service ──────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-chat-service
+  namespace: nyayaverse
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ai-chat-service
+  template:
+    metadata:
+      labels:
+        app: ai-chat-service
+    spec:
+      containers:
+        - name: ai-chat-service
+          image: nyayaverse.azurecr.io/ai-chat-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: AzureOpenAI__Endpoint
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaverse-secrets
+                  key: azure-openai-endpoint
+            - name: AzureOpenAI__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaverse-secrets
+                  key: azure-openai-key
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: 1000m, memory: 1Gi }
+      imagePullSecrets:
+        - name: acr-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-chat-service
+  namespace: nyayaverse
+spec:
+  selector:
+    app: ai-chat-service
+  ports:
+    - port: 8080
+      targetPort: 8080
+
+---
+## ─── AI Reasoning Service ────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-reasoning-service
+  namespace: nyayaverse
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ai-reasoning-service
+  template:
+    metadata:
+      labels:
+        app: ai-reasoning-service
+    spec:
+      containers:
+        - name: ai-reasoning-service
+          image: nyayaverse.azurecr.io/ai-reasoning-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { cpu: 2000m, memory: 2Gi }
+      imagePullSecrets:
+        - name: acr-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-reasoning-service
+  namespace: nyayaverse
+spec:
+  selector:
+    app: ai-reasoning-service
+  ports:
+    - port: 8080
+      targetPort: 8080
+
+---
+## ─── Legal Search Service ────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legal-search-service
+  namespace: nyayaverse
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: legal-search-service
+  template:
+    metadata:
+      labels:
+        app: legal-search-service
+    spec:
+      containers:
+        - name: legal-search-service
+          image: nyayaverse.azurecr.io/legal-search-service:latest
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+      imagePullSecrets:
+        - name: acr-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: legal-search-service
+  namespace: nyayaverse
+spec:
+  selector:
+    app: legal-search-service
+  ports:
+    - port: 8080
+      targetPort: 8080
+
+---
+## ─── RAG Pipeline (Python) ───────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-pipeline
+  namespace: nyayaverse
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rag-pipeline
+  template:
+    metadata:
+      labels:
+        app: rag-pipeline
+    spec:
+      containers:
+        - name: rag-pipeline
+          image: nyayaverse.azurecr.io/rag-pipeline:latest
+          ports:
+            - containerPort: 8000
+          resources:
+            requests: { cpu: 500m, memory: 2Gi }
+            limits: { cpu: 2000m, memory: 4Gi }
+      imagePullSecrets:
+        - name: acr-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-pipeline
+  namespace: nyayaverse
+spec:
+  selector:
+    app: rag-pipeline
+  ports:
+    - port: 8000
+      targetPort: 8000

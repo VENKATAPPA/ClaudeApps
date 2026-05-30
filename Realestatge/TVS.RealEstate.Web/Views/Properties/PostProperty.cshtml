@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Post Your Property Free - TVS Real Estate";
+}
+
+<div class="tvs-breadcrumb">
+    <div class="container">
+        <nav><ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">Post Property</li>
+        </ol></nav>
+    </div>
+</div>
+
+<div class="container section-pad">
+    <div class="text-center mb-5">
+        <p class="text-gold fw-semibold" style="font-size:0.85rem;letter-spacing:2px;">FREE LISTING</p>
+        <h1 class="tvs-section-title">List Your <span>Property</span> for Free</h1>
+        <div class="tvs-section-divider mx-auto"></div>
+        <p class="text-muted">Reach thousands of verified buyers and tenants across Bangalore</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div style="background:#fff;border-radius:16px;padding:40px;box-shadow:0 4px 30px rgba(0,0,0,0.08);">
+                <form id="postPropertyForm">
+                    <!-- Step 1: Basic Details -->
+                    <h5 style="font-weight:700;border-bottom:2px solid #c9a227;padding-bottom:8px;margin-bottom:20px;">
+                        <span style="background:#c9a227;color:#000;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;margin-right:8px;">1</span>
+                        Property Details
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Listing For *</label>
+                            <select class="form-select tvs-search-input" id="listingType" required>
+                                <option value="0">Sale</option>
+                                <option value="1">Rent</option>
+                                <option value="2">PG</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Property Type *</label>
+                            <select class="form-select tvs-search-input" id="propertyType" required>
+                                <option value="0">Residential</option>
+                                <option value="1">Commercial</option>
+                                <option value="2">Agricultural</option>
+                                <option value="3">Land / Plot</option>
+                                <option value="4">PG / Hostel</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">BHK Type</label>
+                            <select class="form-select tvs-search-input">
+                                <option value="0">Studio</option>
+                                <option value="1">1 BHK</option>
+                                <option value="2">2 BHK</option>
+                                <option value="3">3 BHK</option>
+                                <option value="4">4 BHK</option>
+                                <option value="5">5+ BHK</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Furnishing</label>
+                            <select class="form-select tvs-search-input">
+                                <option>Unfurnished</option>
+                                <option>Semi Furnished</option>
+                                <option>Fully Furnished</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Property Title *</label>
+                            <input class="form-control tvs-search-input" placeholder="e.g. Spacious 3BHK Apartment in JP Nagar" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Bedrooms</label>
+                            <input type="number" class="form-control tvs-search-input" min="0" max="20" placeholder="0" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Bathrooms</label>
+                            <input type="number" class="form-control tvs-search-input" min="0" max="20" placeholder="0" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Area (sq.ft) *</label>
+                            <input type="number" class="form-control tvs-search-input" placeholder="1200" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Price / Rent *</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="background:#f5f0e8;border-color:#e0e0e0;font-weight:700;color:#c9a227;">₹</span>
+                                <input type="number" class="form-control tvs-search-input" placeholder="5000000" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Car Parking</label>
+                            <input type="number" class="form-control tvs-search-input" min="0" max="10" placeholder="0" />
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Location -->
+                    <h5 style="font-weight:700;border-bottom:2px solid #c9a227;padding-bottom:8px;margin-bottom:20px;">
+                        <span style="background:#c9a227;color:#000;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;margin-right:8px;">2</span>
+                        Location Details
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">City *</label>
+                            <select class="form-select tvs-search-input" required>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Mysore">Mysore</option>
+                                <option value="Hubli">Hubli</option>
+                                <option value="Mangalore">Mangalore</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Locality *</label>
+                            <input class="form-control tvs-search-input" placeholder="e.g. JP Nagar" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Full Address *</label>
+                            <input class="form-control tvs-search-input" placeholder="Flat/House No., Street, Landmark" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Pincode</label>
+                            <input class="form-control tvs-search-input" placeholder="560098" maxlength="6" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Floor No.</label>
+                            <input type="number" class="form-control tvs-search-input" placeholder="3" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Total Floors</label>
+                            <input type="number" class="form-control tvs-search-input" placeholder="10" />
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Contact -->
+                    <h5 style="font-weight:700;border-bottom:2px solid #c9a227;padding-bottom:8px;margin-bottom:20px;">
+                        <span style="background:#c9a227;color:#000;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;margin-right:8px;">3</span>
+                        Your Details
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Your Name *</label>
+                            <input class="form-control tvs-search-input" required placeholder="Full Name" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number *</label>
+                            <input type="tel" class="form-control tvs-search-input" required placeholder="+91 XXXXX XXXXX" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control tvs-search-input" rows="4" placeholder="Describe your property..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn tvs-btn-gold" style="padding:14px 50px;font-size:1.05rem;">
+                            <i class="fas fa-upload me-2"></i>Submit Property for Listing
+                        </button>
+                        <p class="text-muted mt-2" style="font-size:0.82rem;">Our team will review and contact you within 24 hours.</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('postPropertyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    alert('Thank you! Your property has been submitted. Our team will contact you within 24 hours.\n\nCall us at +91 78291 07669 for faster processing.');
+    this.reset();
+});
+</script>
+}

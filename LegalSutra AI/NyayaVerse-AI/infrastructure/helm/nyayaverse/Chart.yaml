@@ -1,0 +1,24 @@
+apiVersion: v2
+name: nyayaverse
+description: NyayaVerse AI — Enterprise Indian Legal Intelligence Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: NyayaVerse AI Team
+    email: platform@nyayaverse.in
+keywords:
+  - legal
+  - ai
+  - india
+  - judiciary
+  - law
+dependencies:
+  - name: redis
+    version: "19.6.4"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled
+  - name: mssql
+    version: "0.3.5"
+    repository: https://simcubeltd.github.io/simcube-helm-charts
+    condition: mssql.enabled

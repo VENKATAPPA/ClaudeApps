@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "Contact Us - TVS Real Estate";
+}
+
+<div class="tvs-breadcrumb">
+    <div class="container">
+        <nav><ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">Contact Us</li>
+        </ol></nav>
+    </div>
+</div>
+
+<div class="container section-pad">
+    @if (TempData["Success"] != null)
+    {
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    }
+
+    <div class="text-center mb-5">
+        <p class="text-gold fw-semibold" style="font-size:0.85rem;letter-spacing:2px;">GET IN TOUCH</p>
+        <h1 class="tvs-section-title">ನಮ್ಮನ್ನು <span>ಸಂಪರ್ಕಿಸಿ</span></h1>
+        <div class="tvs-section-divider mx-auto"></div>
+        <p class="text-muted">Have a question? We're just a call or message away.</p>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-5">
+            <div style="background:var(--tvs-dark);border-radius:16px;padding:36px;border:1px solid rgba(201,162,39,0.3);height:100%;">
+                <h4 style="color:#c9a227;font-weight:700;margin-bottom:24px;">Contact Information</h4>
+                <ul class="footer-contact" style="list-style:none;padding:0;">
+                    <li style="display:flex;gap:12px;margin-bottom:20px;color:#ccc;">
+                        <i class="fas fa-map-marker-alt text-gold mt-1" style="font-size:1.1rem;min-width:20px;"></i>
+                        <span>No 9, 1st Main Road, Sharada Layout, Pattanagere, Rajarajeshwari Nagar, Bangalore - 560098</span>
+                    </li>
+                    <li style="display:flex;gap:12px;margin-bottom:16px;color:#ccc;">
+                        <i class="fas fa-phone-alt text-gold" style="min-width:20px;margin-top:3px;"></i>
+                        <div><a href="tel:+917829107669" style="color:#ccc;text-decoration:none;">+91 78291 07669</a><br>
+                        <a href="tel:+919739208026" style="color:#ccc;text-decoration:none;">+91 97392 08026</a></div>
+                    </li>
+                    <li style="display:flex;gap:12px;margin-bottom:16px;color:#ccc;">
+                        <i class="fas fa-envelope text-gold" style="min-width:20px;margin-top:3px;"></i>
+                        <a href="mailto:info@tvsrealestate.com" style="color:#ccc;text-decoration:none;">info@tvsrealestate.com</a>
+                    </li>
+                    <li style="display:flex;gap:12px;margin-bottom:16px;color:#ccc;">
+                        <i class="fas fa-clock text-gold" style="min-width:20px;margin-top:3px;"></i>
+                        <span>Mon–Sat: 9:00 AM – 7:00 PM<br>Sunday: 10:00 AM – 2:00 PM</span>
+                    </li>
+                </ul>
+                <div class="d-flex gap-3 mt-4">
+                    <a href="https://wa.me/917829107669" target="_blank" class="btn tvs-btn-whatsapp flex-fill text-center">
+                        <i class="fab fa-whatsapp me-2"></i>WhatsApp
+                    </a>
+                    <a href="tel:+917829107669" class="btn tvs-btn-gold flex-fill text-center">
+                        <i class="fas fa-phone-alt me-2"></i>Call Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div style="background:#fff;border-radius:16px;padding:36px;box-shadow:0 4px 30px rgba(0,0,0,0.08);">
+                <h4 style="font-weight:700;margin-bottom:24px;">Send Us a Message</h4>
+                <form asp-action="ContactPost" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Your Name *</label>
+                            <input class="form-control tvs-search-input" name="name" required placeholder="Full Name" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone Number *</label>
+                            <input class="form-control tvs-search-input" name="phone" required type="tel" placeholder="+91 XXXXX XXXXX" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Email Address</label>
+                            <input class="form-control tvs-search-input" name="email" type="email" placeholder="your@email.com" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">What can we help you with?</label>
+                            <select class="form-select tvs-search-input" name="subject">
+                                <option>I want to Buy a Property</option>
+                                <option>I want to Rent a Property</option>
+                                <option>I want to Sell My Property</option>
+                                <option>I need Agricultural Land</option>
+                                <option>Investment Enquiry</option>
+                                <option>General Query</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Message</label>
+                            <textarea class="form-control tvs-search-input" name="message" rows="5" placeholder="Tell us more about your requirement..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn tvs-btn-gold w-100" style="padding:14px;">
+                                <i class="fas fa-paper-plane me-2"></i>Send Message
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

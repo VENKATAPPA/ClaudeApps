@@ -1,0 +1,426 @@
+trigger:
+  branches:
+    include: [main, develop, "release/*"]
+  paths:
+    exclude: ["*.md", "docs/**"]
+
+pr:
+  branches:
+    include: [main, develop]
+
+variables:
+  REGISTRY:              nyayaone.azurecr.io
+  AKS_CLUSTER:           nyayaone-production-aks
+  AKS_RESOURCE_GROUP:    nyayaone-production-rg
+  HELM_CHART_PATH:       $(Build.SourcesDirectory)/infrastructure/helm/nyayaone
+  DOTNET_VERSION:        "9.0.x"
+  NODE_VERSION:          "20"
+  PYTHON_VERSION:        "3.12"
+  IMAGE_TAG:             $(Build.BuildId)
+
+stages:
+
+# ══════════════════════════════════════════════════════════════════════════════
+# STAGE 1 — Quality Gate
+# ══════════════════════════════════════════════════════════════════════════════
+- stage: Quality
+  displayName: "Code Quality & Tests"
+  jobs:
+
+  - job: LintAndTypecheck
+    displayName: "Lint + TypeCheck (Frontend)"
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: $(NODE_VERSION)
+
+    - script: npm install -g pnpm@9
+      displayName: Install pnpm
+
+    - script: pnpm install --frozen-lockfile
+      displayName: Install dependencies
+
+    - script: pnpm -r type-check
+      displayName: TypeScript type check
+
+    - script: pnpm -r lint
+      displayName: ESLint
+
+    - script: pnpm prettier --check "**/*.{ts,tsx,json}"
+      displayName: Prettier format check
+
+  - job: TestFrontend
+    displayName: "Frontend Tests (Vitest)"
+    dependsOn: LintAndTypecheck
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: $(NODE_VERSION)
+
+    - script: npm install -g pnpm@9 && pnpm install --frozen-lockfile
+      displayName: Install
+
+    - script: pnpm -r --filter '@nyayaone/web' test -- --coverage --reporter=verbose
+      displayName: Run tests
+      env:
+        CI: true
+
+    - task: PublishTestResults@2
+      inputs:
+        testResultsFormat: JUnit
+        testResultsFiles: "**/test-results.xml"
+      condition: always()
+
+    - task: PublishCodeCoverageResults@2
+      inputs:
+        summaryFileLocation: $(System.DefaultWorkingDirectory)/apps/web/coverage/lcov.info
+
+  - job: TestBackend
+    displayName: "Backend Tests (.NET 9)"
+    pool:
+      vmImage: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: nyayaone_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-retries 5
+    steps:
+    - task: UseDotNet@2
+      inputs:
+        version: $(DOTNET_VERSION)
+
+    - script: dotnet restore
+      workingDirectory: services
+      displayName: Restore
+
+    - script: dotnet build --no-restore --configuration Release
+      workingDirectory: services
+      displayName: Build
+
+    - script: |
+        dotnet test --no-build --configuration Release \
+          --collect:"XPlat Code Coverage" \
+          --logger "trx;LogFileName=test-results.trx"
+      workingDirectory: services
+      displayName: Test
+      env:
+        ConnectionStrings__Postgres: "Host=localhost;Database=nyayaone_test;Username=postgres;Password=testpassword"
+
+    - task: PublishTestResults@2
+      inputs:
+        testResultsFormat: VSTest
+        testResultsFiles: "**/*.trx"
+      condition: always()
+
+  - job: TestAiServices
+    displayName: "AI Services Tests (Python)"
+    pool:
+      vmImage: ubuntu-latest
+    strategy:
+      matrix:
+        rag-service:
+          SERVICE: rag-service
+        ocr-service:
+          SERVICE: ocr-service
+        vision-service:
+          SERVICE: vision-service
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: $(PYTHON_VERSION)
+
+    - script: pip install -r requirements.txt -r requirements-test.txt
+      workingDirectory: ai-services/$(SERVICE)
+      displayName: Install deps
+
+    - script: pytest tests/ -v --cov=. --cov-report=xml --junitxml=test-results.xml
+      workingDirectory: ai-services/$(SERVICE)
+      displayName: pytest
+      env:
+        TESTING: "true"
+
+    - task: PublishTestResults@2
+      inputs:
+        testResultsFiles: "**/test-results.xml"
+      condition: always()
+
+  - job: SecurityScan
+    displayName: "Security Scanning"
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - task: trivy@1
+      displayName: Trivy FS Scan
+      inputs:
+        scanType: fs
+        path: .
+        exitCode: 1
+        severity: CRITICAL,HIGH
+
+    - script: |
+        pip install semgrep
+        semgrep --config "p/security-audit" \
+                --config "p/secrets" \
+                --config "p/owasp-top-ten" \
+                --sarif-output=semgrep.sarif .
+      displayName: Semgrep SAST
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: semgrep.sarif
+        artifactName: security-sarif
+      condition: always()
+
+    - task: dependency-check-build-task@6
+      inputs:
+        projectName: "NyayaOne AI"
+        scanPath: "."
+        format: "HTML,JUNIT"
+
+# ══════════════════════════════════════════════════════════════════════════════
+# STAGE 2 — Build & Push Docker Images
+# ══════════════════════════════════════════════════════════════════════════════
+- stage: Build
+  displayName: "Build Docker Images"
+  dependsOn: Quality
+  condition: |
+    and(
+      succeeded(),
+      or(
+        eq(variables['Build.SourceBranch'], 'refs/heads/main'),
+        startsWith(variables['Build.SourceBranch'], 'refs/heads/release/')
+      )
+    )
+  jobs:
+
+  - job: BuildImages
+    displayName: "Build & Push to ACR"
+    pool:
+      vmImage: ubuntu-latest
+    strategy:
+      matrix:
+        web:
+          SERVICE_NAME: web
+          CONTEXT: ./apps/web
+          DOCKERFILE: ./infrastructure/docker/Dockerfile.web
+        case-service:
+          SERVICE_NAME: case-service
+          CONTEXT: ./services/case-service
+          DOCKERFILE: ./services/case-service/Dockerfile
+        identity-service:
+          SERVICE_NAME: identity-service
+          CONTEXT: ./services/identity-service
+          DOCKERFILE: ./services/identity-service/Dockerfile
+        evidence-service:
+          SERVICE_NAME: evidence-service
+          CONTEXT: ./services/evidence-service
+          DOCKERFILE: ./services/evidence-service/Dockerfile
+        investigation-service:
+          SERVICE_NAME: investigation-service
+          CONTEXT: ./services/investigation-service
+          DOCKERFILE: ./services/investigation-service/Dockerfile
+        compliance-service:
+          SERVICE_NAME: compliance-service
+          CONTEXT: ./services/compliance-service
+          DOCKERFILE: ./services/compliance-service/Dockerfile
+        notification-service:
+          SERVICE_NAME: notification-service
+          CONTEXT: ./services/notification-service
+          DOCKERFILE: ./services/notification-service/Dockerfile
+        ediscovery-worker:
+          SERVICE_NAME: ediscovery-worker
+          CONTEXT: ./services/ediscovery-worker
+          DOCKERFILE: ./services/ediscovery-worker/Dockerfile
+        rag-service:
+          SERVICE_NAME: rag-service
+          CONTEXT: ./ai-services/rag-service
+          DOCKERFILE: ./infrastructure/docker/Dockerfile.ai
+        ocr-service:
+          SERVICE_NAME: ocr-service
+          CONTEXT: ./ai-services/ocr-service
+          DOCKERFILE: ./infrastructure/docker/Dockerfile.ai
+        vision-service:
+          SERVICE_NAME: vision-service
+          CONTEXT: ./ai-services/vision-service
+          DOCKERFILE: ./infrastructure/docker/Dockerfile.ai
+    steps:
+    - task: AzureCLI@2
+      displayName: Azure Login + ACR Push
+      inputs:
+        azureSubscription: "nyayaone-service-connection"
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          az acr login --name nyayaone
+
+          docker buildx create --use --name nyayaone-builder
+
+          docker buildx build \
+            --platform linux/amd64 \
+            --file $(DOCKERFILE) \
+            --context $(CONTEXT) \
+            --tag $(REGISTRY)/$(SERVICE_NAME):$(IMAGE_TAG) \
+            --tag $(REGISTRY)/$(SERVICE_NAME):latest \
+            --cache-from type=registry,ref=$(REGISTRY)/$(SERVICE_NAME):buildcache \
+            --cache-to   type=registry,ref=$(REGISTRY)/$(SERVICE_NAME):buildcache,mode=max \
+            --provenance true \
+            --sbom true \
+            --push .
+
+          echo "##vso[task.setvariable variable=IMAGE_DIGEST]$(docker inspect --format='{{index .RepoDigests 0}}' $(REGISTRY)/$(SERVICE_NAME):$(IMAGE_TAG))"
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: $(System.DefaultWorkingDirectory)
+        artifactName: source-$(SERVICE_NAME)
+      condition: failed()
+
+# ══════════════════════════════════════════════════════════════════════════════
+# STAGE 3 — Deploy to Staging
+# ══════════════════════════════════════════════════════════════════════════════
+- stage: DeployStaging
+  displayName: "Deploy → Staging"
+  dependsOn: Build
+  condition: |
+    and(
+      succeeded(),
+      eq(variables['Build.SourceBranch'], 'refs/heads/develop')
+    )
+  jobs:
+
+  - deployment: DeployToStaging
+    displayName: "Helm Deploy (Staging)"
+    pool:
+      vmImage: ubuntu-latest
+    environment: staging
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            displayName: Deploy to Staging AKS
+            inputs:
+              azureSubscription: "nyayaone-service-connection"
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az aks get-credentials \
+                  --resource-group nyayaone-staging-rg \
+                  --name nyayaone-staging-aks \
+                  --overwrite-existing
+
+                helm upgrade --install nyayaone $(HELM_CHART_PATH) \
+                  --namespace nyayaone \
+                  --create-namespace \
+                  --values $(HELM_CHART_PATH)/values-staging.yaml \
+                  --set global.image.tag=$(IMAGE_TAG) \
+                  --wait --timeout 10m --atomic \
+                  --history-max 5
+
+          - script: |
+              kubectl run smoke-test \
+                --rm -it --restart=Never \
+                --image=curlimages/curl:latest \
+                --namespace nyayaone -- \
+                curl -fsS http://nyayaone-web.nyayaone.svc.cluster.local:3000/api/health
+            displayName: Smoke Test
+
+# ══════════════════════════════════════════════════════════════════════════════
+# STAGE 4 — Deploy to Production (Blue-Green)
+# ══════════════════════════════════════════════════════════════════════════════
+- stage: DeployProduction
+  displayName: "Deploy → Production (Blue-Green)"
+  dependsOn: Build
+  condition: |
+    and(
+      succeeded(),
+      eq(variables['Build.SourceBranch'], 'refs/heads/main')
+    )
+  jobs:
+
+  - deployment: DeployToProduction
+    displayName: "Blue-Green Deploy (Production)"
+    pool:
+      vmImage: ubuntu-latest
+    environment: production
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            displayName: Connect to Production AKS
+            inputs:
+              azureSubscription: "nyayaone-service-connection"
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az aks get-credentials \
+                  --resource-group $(AKS_RESOURCE_GROUP) \
+                  --name $(AKS_CLUSTER) \
+                  --overwrite-existing
+
+          - script: |
+              helm upgrade --install nyayaone-green $(HELM_CHART_PATH) \
+                --namespace nyayaone \
+                --values $(HELM_CHART_PATH)/values-production.yaml \
+                --set global.image.tag=$(IMAGE_TAG) \
+                --set global.deployment.slot=green \
+                --wait --timeout 15m --atomic \
+                --history-max 3
+            displayName: Deploy Green
+
+          - script: |
+              kubectl run smoke-test \
+                --rm -it --restart=Never \
+                --image=curlimages/curl:latest \
+                --namespace nyayaone -- \
+                curl -fsS http://nyayaone-green-web.nyayaone.svc.cluster.local:3000/api/health
+            displayName: Smoke Test Green
+
+          - script: |
+              kubectl patch service nyayaone-web -n nyayaone \
+                -p '{"spec":{"selector":{"slot":"green"}}}'
+              echo "Traffic switched to Green"
+            displayName: Switch Traffic → Green
+
+          - script: |
+              echo "Monitoring error rate for 5 minutes..."
+              for i in $(seq 1 30); do
+                ERRORS=$(kubectl exec -n monitoring deployment/prometheus -- \
+                  curl -s 'http://localhost:9090/api/v1/query' \
+                  --data-urlencode 'query=sum(rate(http_requests_total{status=~"5.."}[1m]))' \
+                  | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['data']['result'][0]['value'][1] if d['data']['result'] else '0')" 2>/dev/null || echo "0")
+                echo "Iteration $i/30 — error rate: $ERRORS/s"
+                sleep 10
+              done
+            displayName: Monitor 5 Minutes
+
+          - script: |
+              helm uninstall nyayaone-blue --namespace nyayaone --ignore-not-found
+              echo "Blue environment cleaned up"
+            displayName: Cleanup Blue
+            condition: succeeded()
+
+          - script: |
+              echo "ROLLBACK: switching traffic back to Blue"
+              kubectl patch service nyayaone-web -n nyayaone \
+                -p '{"spec":{"selector":{"slot":"blue"}}}'
+              helm uninstall nyayaone-green --namespace nyayaone --ignore-not-found
+            displayName: Rollback → Blue
+            condition: failed()
+
+          - task: AzureMonitor@1
+            displayName: Post-Deploy Health Check
+            inputs:
+              ConnectedServiceNameARM: "nyayaone-service-connection"
+              ResourceGroupName: $(AKS_RESOURCE_GROUP)
+              ResourceType: "Microsoft.ContainerService/managedClusters"
+              ResourceName: $(AKS_CLUSTER)

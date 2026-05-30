@@ -1,0 +1,86 @@
+groups:
+  - name: nyayaverse.application
+    interval: 30s
+    rules:
+      ## API Gateway
+      - alert: APIGatewayHighErrorRate
+        expr: rate(http_requests_total{job="api-gateway",status=~"5.."}[5m]) / rate(http_requests_total{job="api-gateway"}[5m]) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "API Gateway 5xx error rate > 1%"
+          description: "Error rate is {{ $value | humanizePercentage }} over 5 minutes."
+
+      - alert: APIGatewayRateLimitHigh
+        expr: rate(http_requests_total{job="api-gateway",status="429"}[5m]) > 100
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High rate-limit rejection rate"
+          description: "{{ $value }} rate-limited requests/sec. Possible DDoS or misbehaving client."
+
+      ## Authentication
+      - alert: HighLoginFailureRate
+        expr: rate(nyayaverse_login_failures_total[5m]) > 50
+        for: 5m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "High login failure rate — possible brute force"
+          description: "{{ $value }} login failures/sec in the last 5 minutes."
+
+      - alert: JWTTokenInvalidRate
+        expr: rate(nyayaverse_jwt_validation_failures_total[5m]) > 20
+        for: 5m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "High JWT validation failure rate"
+
+      ## Legal Search
+      - alert: LegalSearchSlowQueries
+        expr: histogram_quantile(0.95, rate(nyayaverse_search_duration_seconds_bucket[5m])) > 5
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Legal search p95 > 5s"
+          description: "Search service 95th percentile is {{ $value | humanizeDuration }}."
+
+      ## OCR Service
+      - alert: OCRJobQueueBacklog
+        expr: nyayaverse_ocr_queue_depth > 100
+        for: 15m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "OCR job queue backlog > 100"
+
+      ## Notification Service
+      - alert: EmailDeliveryFailure
+        expr: rate(nyayaverse_email_send_failures_total[10m]) / rate(nyayaverse_email_send_total[10m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Email delivery failure rate > 10%"
+          description: "Check SendGrid API key and quota."
+
+      ## SLO Recording Rules
+      - record: nyayaverse:request_success_rate:5m
+        expr: rate(http_requests_total{status!~"5.."}[5m]) / rate(http_requests_total[5m])
+
+      - record: nyayaverse:api_latency_p99:5m
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))
+
+      - record: nyayaverse:ai_chat_success_rate:5m
+        expr: rate(nyayaverse_chat_completions_total{status="success"}[5m]) / rate(nyayaverse_chat_completions_total[5m])

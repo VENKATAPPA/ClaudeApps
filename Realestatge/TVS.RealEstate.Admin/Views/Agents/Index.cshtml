@@ -1,0 +1,36 @@
+@model List<TVS.RealEstate.Shared.DTOs.AgentDto>
+@{
+    ViewData["Title"] = "Agents";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 style="font-weight:700;color:#222;margin:0;">Agents</h4>
+        <small class="text-muted">@Model.Count agents</small>
+    </div>
+</div>
+
+<div class="row g-4">
+    @foreach (var a in Model)
+    {
+    <div class="col-lg-4 col-md-6">
+        <div class="admin-card p-4 text-center">
+            <div style="width:70px;height:70px;border-radius:50%;background:rgba(201,162,39,0.15);border:3px solid #c9a227;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:1.8rem;color:#c9a227;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div style="font-weight:700;font-size:1rem;">@a.Name</div>
+            <div style="font-size:0.82rem;color:#888;">@a.AgencyName</div>
+            @if (!string.IsNullOrEmpty(a.City)) { <div style="font-size:0.8rem;color:#c9a227;"><i class="fas fa-map-marker-alt me-1"></i>@a.City</div> }
+            <div class="row g-2 mt-2">
+                <div class="col-4"><div style="font-weight:800;color:#c9a227;">@a.TotalListings</div><div style="font-size:0.72rem;color:#888;">Listings</div></div>
+                <div class="col-4"><div style="font-weight:800;color:#c9a227;">@a.Experience</div><div style="font-size:0.72rem;color:#888;">Yrs Exp</div></div>
+                <div class="col-4"><div style="font-weight:800;color:#c9a227;">@a.Rating.ToString("0.0")</div><div style="font-size:0.72rem;color:#888;">Rating</div></div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <a href="tel:@a.Phone" class="btn btn-gold flex-fill btn-sm"><i class="fas fa-phone-alt me-1"></i>Call</a>
+                <a href="mailto:@a.Email" class="btn btn-outline-gold flex-fill btn-sm"><i class="fas fa-envelope me-1"></i>Email</a>
+            </div>
+        </div>
+    </div>
+    }
+</div>

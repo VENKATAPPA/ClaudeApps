@@ -1,0 +1,185 @@
+@model TVS.RealEstate.Shared.DTOs.PropertyPagedResult
+@{
+    ViewData["Title"] = ViewBag.PageTitle ?? "Properties";
+    var search = ViewBag.Search as TVS.RealEstate.Shared.DTOs.PropertySearchDto ?? new();
+    var listingType = ViewBag.ListingType as string ?? "Buy";
+}
+
+<!-- Breadcrumb -->
+<div class="tvs-breadcrumb">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active">@ViewData["Title"]</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3">
+            <div class="tvs-filter-sidebar">
+                <div class="filter-title"><i class="fas fa-filter text-gold me-2"></i>Filter Properties</div>
+                <form asp-controller="Properties" asp-action="@listingType" method="get" id="filterForm">
+                    <!-- Keyword -->
+                    <div class="filter-group">
+                        <div class="filter-group-label">Keyword</div>
+                        <input class="form-control tvs-search-input" name="Keyword" value="@search.Keyword" placeholder="Search..." />
+                    </div>
+                    <!-- City -->
+                    <div class="filter-group">
+                        <div class="filter-group-label">City</div>
+                        <select class="form-select tvs-search-input" name="City">
+                            <option value="">All Cities</option>
+                            @foreach (var c in new[] { "Bangalore", "Mysore", "Hubli", "Mangalore", "Belgaum" })
+                            {
+                                <option value="@c" selected="@(search.City == c)">@c</option>
+                            }
+                        </select>
+                    </div>
+                    <!-- BHK (Residential only) -->
+                    @if (listingType is "Buy" or "Rent")
+                    {
+                    <div class="filter-group">
+                        <div class="filter-group-label">BHK Type</div>
+                        @foreach (var bhk in new[] { ("Studio", 0), ("1 BHK", 1), ("2 BHK", 2), ("3 BHK", 3), ("4 BHK", 4), ("5+ BHK", 5) })
+                        {
+                        <div class="filter-check">
+                            <input type="radio" name="BHKType" value="@bhk.Item2" id="bhk@bhk.Item2" @(search.BHKType.HasValue && (int)search.BHKType.Value == bhk.Item2 ? "checked" : "") />
+                            <label for="bhk@bhk.Item2">@bhk.Item1</label>
+                        </div>
+                        }
+                    </div>
+                    }
+                    <!-- Budget -->
+                    <div class="filter-group">
+                        <div class="filter-group-label">Budget</div>
+                        <div class="row g-2">
+                            <div class="col-6"><input class="form-control tvs-search-input" name="MinPrice" value="@search.MinPrice" placeholder="Min" type="number" /></div>
+                            <div class="col-6"><input class="form-control tvs-search-input" name="MaxPrice" value="@search.MaxPrice" placeholder="Max" type="number" /></div>
+                        </div>
+                    </div>
+                    <!-- Furnishing -->
+                    @if (listingType is "Buy" or "Rent")
+                    {
+                    <div class="filter-group">
+                        <div class="filter-group-label">Furnishing</div>
+                        @foreach (var f in new[] { ("Unfurnished", 0), ("Semi Furnished", 1), ("Furnished", 2) })
+                        {
+                        <div class="filter-check">
+                            <input type="radio" name="FurnishingType" value="@f.Item2" id="fur@f.Item2" @(search.FurnishingType.HasValue && (int)search.FurnishingType.Value == f.Item2 ? "checked" : "") />
+                            <label for="fur@f.Item2">@f.Item1</label>
+                        </div>
+                        }
+                    </div>
+                    }
+                    <button type="submit" class="btn tvs-btn-gold w-100 mt-2">Apply Filters</button>
+                    <a asp-controller="Properties" asp-action="@listingType" class="btn tvs-btn-dark w-100 mt-2">Clear All</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h1 style="font-size:1.3rem;font-weight:700;color:#111;">@ViewData["Title"]</h1>
+                    <p class="text-muted mb-0" style="font-size:0.88rem;">@Model.TotalCount properties found</p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <select class="form-select form-select-sm tvs-search-input" style="width:auto;" onchange="sortChange(this.value)">
+                        <option value="newest" selected="@(search.SortBy == "newest")">Newest First</option>
+                        <option value="price_asc" selected="@(search.SortBy == "price_asc")">Price: Low to High</option>
+                        <option value="price_desc" selected="@(search.SortBy == "price_desc")">Price: High to Low</option>
+                        <option value="popular" selected="@(search.SortBy == "popular")">Most Popular</option>
+                    </select>
+                </div>
+            </div>
+
+            @if (!Model.Items.Any())
+            {
+            <div class="text-center py-5">
+                <i class="fas fa-home" style="font-size:4rem;color:#ddd;"></i>
+                <h4 class="mt-3 text-muted">No properties found</h4>
+                <p class="text-muted">Try adjusting your filters or search in a different area.</p>
+                <a asp-controller="Properties" asp-action="@listingType" class="tvs-btn-gold mt-2">Clear Filters</a>
+            </div>
+            }
+            else
+            {
+            <div class="row g-4">
+                @foreach (var p in Model.Items)
+                {
+                <div class="col-md-6 col-xl-4">
+                    <div class="tvs-property-card">
+                        <div class="property-img-wrap">
+                            <img src="@(string.IsNullOrEmpty(p.PrimaryImage) ? "/images/placeholder-property.jpg" : p.PrimaryImage)" alt="@p.Title" loading="lazy" />
+                            @{
+                                var badge = p.ListingType == TVS.RealEstate.Shared.ListingType.Rent ? ("property-badge property-badge-rent","For Rent")
+                                    : p.PropertyType == TVS.RealEstate.Shared.PropertyType.Commercial ? ("property-badge property-badge-commercial","Commercial")
+                                    : p.PropertyType == TVS.RealEstate.Shared.PropertyType.Agricultural ? ("property-badge property-badge-agri","Agricultural")
+                                    : ("property-badge","For Sale");
+                            }
+                            <span class="@badge.Item1">@badge.Item2</span>
+                            @if (p.IsVerified) { <span class="badge-verified"><i class="fas fa-check-circle me-1"></i>Verified</span> }
+                            @if (p.IsFeatured) { <span class="badge-featured"><i class="fas fa-star me-1"></i>Featured</span> }
+                        </div>
+                        <div class="property-card-body">
+                            <div class="property-price">@p.PriceLabel</div>
+                            <a asp-controller="Properties" asp-action="Detail" asp-route-slug="@p.Slug" class="text-decoration-none">
+                                <div class="property-title">@p.Title</div>
+                            </a>
+                            <div class="property-location"><i class="fas fa-map-marker-alt text-gold me-1"></i>@p.Locality, @p.City</div>
+                            <div class="property-meta">
+                                @if (p.Bedrooms > 0) { <span><i class="fas fa-bed"></i> @p.Bedrooms Bed</span> }
+                                @if (p.Bathrooms > 0) { <span><i class="fas fa-bath"></i> @p.Bathrooms Bath</span> }
+                                @if (p.AreaSqft > 0) { <span><i class="fas fa-vector-square"></i> @p.AreaSqft.ToString("N0") sqft</span> }
+                            </div>
+                        </div>
+                        <div class="property-card-footer">
+                            <div class="agent-mini"><i class="fas fa-user-circle text-gold" style="font-size:1.4rem;"></i><span>@p.AgentName</span></div>
+                            <a asp-controller="Properties" asp-action="Detail" asp-route-slug="@p.Slug" class="tvs-btn-gold" style="font-size:0.78rem;padding:5px 12px;">View</a>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @if (Model.Page > 1)
+                    {
+                    <li class="page-item"><a class="page-link" href="?Page=@(Model.Page-1)&@ViewContext.HttpContext.Request.QueryString.ToString().TrimStart('?')">Previous</a></li>
+                    }
+                    @for (int i = Math.Max(1, Model.Page - 2); i <= Math.Min(Model.TotalPages, Model.Page + 2); i++)
+                    {
+                    <li class="page-item @(i == Model.Page ? "active" : "")"><a class="page-link" href="?Page=@i">@i</a></li>
+                    }
+                    @if (Model.Page < Model.TotalPages)
+                    {
+                    <li class="page-item"><a class="page-link" href="?Page=@(Model.Page+1)">Next</a></li>
+                    }
+                </ul>
+            </nav>
+            }
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function sortChange(val) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('SortBy', val);
+    url.searchParams.set('Page', '1');
+    window.location.href = url.toString();
+}
+</script>
+}

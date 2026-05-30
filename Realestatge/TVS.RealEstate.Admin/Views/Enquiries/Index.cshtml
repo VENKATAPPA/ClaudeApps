@@ -1,0 +1,107 @@
+@model List<TVS.RealEstate.Shared.DTOs.EnquiryDto>
+@{
+    ViewData["Title"] = "Enquiries";
+    var currentStatus = ViewBag.Status as TVS.RealEstate.Shared.EnquiryStatus?;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h4 style="font-weight:700;color:#222;margin:0;">Customer Enquiries</h4>
+        <small class="text-muted">@Model.Count total | <span style="color:#e53935;font-weight:600;">@ViewBag.NewCount new</span></small>
+    </div>
+</div>
+
+<!-- Status Filter Tabs -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a asp-action="Index" class="btn @(!currentStatus.HasValue ? "btn-gold" : "btn-outline-secondary") btn-sm">All (@Model.Count)</a>
+    <a asp-action="Index" asp-route-status="0" class="btn @(currentStatus == TVS.RealEstate.Shared.EnquiryStatus.New ? "btn-gold" : "btn-outline-secondary") btn-sm" style="border-color:#e53935;color:@(!currentStatus.HasValue || currentStatus != TVS.RealEstate.Shared.EnquiryStatus.New ? "#e53935" : "#000");">
+        New (@(Model.Count(e => e.Status == TVS.RealEstate.Shared.EnquiryStatus.New)))
+    </a>
+    <a asp-action="Index" asp-route-status="1" class="btn @(currentStatus == TVS.RealEstate.Shared.EnquiryStatus.InProgress ? "btn-gold" : "btn-outline-secondary") btn-sm">In Progress</a>
+    <a asp-action="Index" asp-route-status="2" class="btn @(currentStatus == TVS.RealEstate.Shared.EnquiryStatus.Closed ? "btn-gold" : "btn-outline-secondary") btn-sm">Closed</a>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table admin-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Property</th>
+                    <th>Agent</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                <tr>
+                    <td style="color:#999;font-size:0.8rem;">#@e.Id</td>
+                    <td>
+                        <div style="font-weight:600;">@e.Name</div>
+                        <div style="font-size:0.78rem;color:#888;"><i class="fas fa-phone-alt me-1"></i>@e.Phone</div>
+                        <div style="font-size:0.78rem;color:#888;"><i class="fas fa-envelope me-1"></i>@e.Email</div>
+                    </td>
+                    <td style="font-size:0.82rem;max-width:180px;">
+                        <span style="font-weight:500;">@e.PropertyTitle</span>
+                        @if (!string.IsNullOrEmpty(e.Message))
+                        {
+                        <div style="font-size:0.75rem;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">@e.Message</div>
+                        }
+                    </td>
+                    <td style="font-size:0.82rem;">@(string.IsNullOrEmpty(e.AgentName) ? "Unassigned" : e.AgentName)</td>
+                    <td>
+                        @{
+                            var (sbClass, sbText) = e.Status switch
+                            {
+                                TVS.RealEstate.Shared.EnquiryStatus.New => ("badge-new", "New"),
+                                TVS.RealEstate.Shared.EnquiryStatus.InProgress => ("status-sold", "In Progress"),
+                                _ => ("status-closed", "Closed")
+                            };
+                        }
+                        <span class="status-badge @sbClass">@sbText</span>
+                    </td>
+                    <td style="font-size:0.78rem;color:#888;">@e.CreatedAt.ToString("dd/MM/yy HH:mm")</td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Update</button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <form asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@e.Id" />
+                                        <input type="hidden" name="status" value="1" />
+                                        <button type="submit" class="dropdown-item"><i class="fas fa-spinner me-2 text-warning"></i>Mark In Progress</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form asp-action="UpdateStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@e.Id" />
+                                        <input type="hidden" name="status" value="2" />
+                                        <button type="submit" class="dropdown-item"><i class="fas fa-check-circle me-2 text-success"></i>Mark Closed</button>
+                                    </form>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="tel:@e.Phone"><i class="fas fa-phone-alt me-2 text-success"></i>Call @e.Phone</a></li>
+                                <li><a class="dropdown-item" href="https://wa.me/@(e.Phone.Replace("+","").Replace(" ",""))" target="_blank"><i class="fab fa-whatsapp me-2" style="color:#25D366;"></i>WhatsApp</a></li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+    <div class="text-center py-5">
+        <i class="fas fa-envelope" style="font-size:3rem;color:#ddd;"></i>
+        <p class="text-muted mt-3">No enquiries found.</p>
+    </div>
+    }
+</div>

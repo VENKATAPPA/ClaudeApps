@@ -1,0 +1,128 @@
+@model TVS.RealEstate.Shared.DTOs.DashboardStatsDto
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-home"></i></div>
+            <div><div class="stat-num">@Model.TotalProperties</div><div class="stat-label">Total Properties</div><div class="stat-change up"><i class="fas fa-arrow-up"></i> Active: @Model.ActiveListings</div></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card" style="border-left-color:#1e88e5;">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div><div class="stat-num">@Model.TotalUsers</div><div class="stat-label">Registered Users</div><div class="stat-change up"><i class="fas fa-user-tie"></i> Agents: @Model.TotalAgents</div></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card" style="border-left-color:#43a047;">
+            <div class="stat-icon green"><i class="fas fa-envelope"></i></div>
+            <div><div class="stat-num">@Model.TotalEnquiries</div><div class="stat-label">Total Enquiries</div><div class="stat-change up" style="color:#e53935;"><i class="fas fa-bell"></i> New: @Model.NewEnquiries</div></div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card" style="border-left-color:#8e24aa;">
+            <div class="stat-icon purple"><i class="fas fa-handshake"></i></div>
+            <div><div class="stat-num">@(Model.PropertiesSold + Model.PropertiesRented)</div><div class="stat-label">Deals Closed</div><div class="stat-change up">Sold: @Model.PropertiesSold | Rented: @Model.PropertiesRented</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Monthly Chart -->
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <div class="admin-card-title"><i class="fas fa-chart-bar text-warning me-2"></i>Monthly Activity (Last 6 Months)</div>
+            </div>
+            <div class="p-4">
+                @if (Model.MonthlyStats.Any())
+                {
+                <div style="overflow-x:auto;">
+                    <table class="table table-borderless" style="min-width:400px;">
+                        <thead>
+                            <tr>
+                                @foreach (var m in Model.MonthlyStats)
+                                { <th style="font-size:0.75rem;color:#888;text-align:center;">@m.Month</th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                @foreach (var m in Model.MonthlyStats)
+                                {
+                                <td style="text-align:center;">
+                                    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                                        <div style="width:30px;background:#c9a227;border-radius:4px;height:@(Math.Max(m.Listings * 8, 4))px;" title="@m.Listings Listings"></div>
+                                        <div style="width:30px;background:#1e88e5;border-radius:4px;height:@(Math.Max(m.Enquiries * 8, 4))px;" title="@m.Enquiries Enquiries"></div>
+                                    </div>
+                                </td>
+                                }
+                            </tr>
+                            <tr>
+                                @foreach (var m in Model.MonthlyStats)
+                                {
+                                <td style="text-align:center;font-size:0.78rem;">
+                                    <span style="color:#c9a227;">@m.Listings L</span> /
+                                    <span style="color:#1e88e5;">@m.Enquiries E</span>
+                                </td>
+                                }
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex gap-4 mt-2" style="font-size:0.78rem;">
+                    <span><span style="display:inline-block;width:12px;height:12px;background:#c9a227;border-radius:3px;margin-right:4px;"></span>Listings</span>
+                    <span><span style="display:inline-block;width:12px;height:12px;background:#1e88e5;border-radius:3px;margin-right:4px;"></span>Enquiries</span>
+                </div>
+                }
+                else
+                {
+                <div class="chart-placeholder">No data available yet</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="admin-card mb-4">
+            <div class="admin-card-header"><div class="admin-card-title"><i class="fas fa-bolt text-warning me-2"></i>Quick Actions</div></div>
+            <div class="p-3 d-flex flex-column gap-2">
+                <a asp-controller="Properties" asp-action="Create" class="btn btn-gold w-100 text-start">
+                    <i class="fas fa-plus-circle me-2"></i>Add New Property
+                </a>
+                <a asp-controller="Enquiries" asp-action="Index" class="btn btn-outline-gold w-100 text-start">
+                    <i class="fas fa-envelope me-2"></i>View Enquiries
+                    @if (Model.NewEnquiries > 0) { <span class="badge" style="background:#e53935;color:#fff;float:right;">@Model.NewEnquiries new</span> }
+                </a>
+                <a asp-controller="Properties" asp-action="Index" class="btn btn-outline-gold w-100 text-start">
+                    <i class="fas fa-list me-2"></i>Manage Properties
+                </a>
+                <a asp-controller="Agents" asp-action="Index" class="btn btn-outline-gold w-100 text-start">
+                    <i class="fas fa-user-tie me-2"></i>Manage Agents
+                </a>
+            </div>
+        </div>
+
+        <!-- Property Type Breakdown -->
+        <div class="admin-card">
+            <div class="admin-card-header"><div class="admin-card-title"><i class="fas fa-pie-chart text-warning me-2"></i>Property Breakdown</div></div>
+            <div class="p-3">
+                @foreach (var item in new[] { ("Residential", 60, "#c9a227"), ("Commercial", 20, "#1e88e5"), ("Agricultural", 12, "#43a047"), ("Land/Plot", 8, "#8e24aa") })
+                {
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between mb-1" style="font-size:0.82rem;">
+                        <span>@item.Item1</span><span style="color:@item.Item3;font-weight:600;">@item.Item2%</span>
+                    </div>
+                    <div style="height:6px;background:#f0f0f0;border-radius:3px;">
+                        <div style="height:100%;width:@(item.Item2)%;background:@item.Item3;border-radius:3px;"></div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

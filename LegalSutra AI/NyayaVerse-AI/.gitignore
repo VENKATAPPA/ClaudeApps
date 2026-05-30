@@ -1,0 +1,75 @@
+# .NET
+*.user
+*.suo
+.vs/
+bin/
+obj/
+*.nupkg
+*.snupkg
+.nuget/
+appsettings.Development.json
+appsettings.Local.json
+
+# Node.js
+node_modules/
+.next/
+out/
+.expo/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+yarn-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+*.so
+.ipynb_checkpoints/
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+
+# Docker
+.dockerignore
+
+# IDE
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.pfx
+*.pem
+*.key
+secrets/
+.secrets/
+
+# Logs
+logs/
+*.log
+
+# Coverage
+coverage/
+*.lcov
+TestResults/
+
+# Helm
+charts/*.tgz

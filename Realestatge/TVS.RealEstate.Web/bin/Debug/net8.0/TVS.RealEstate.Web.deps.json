@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "TVS.RealEstate.Web/1.0.0": {
+        "dependencies": {
+          "TVS.RealEstate.Shared": "1.0.0"
+        },
+        "runtime": {
+          "TVS.RealEstate.Web.dll": {}
+        }
+      },
+      "TVS.RealEstate.Shared/1.0.0": {
+        "runtime": {
+          "TVS.RealEstate.Shared.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "TVS.RealEstate.Web/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "TVS.RealEstate.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

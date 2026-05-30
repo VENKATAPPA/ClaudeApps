@@ -1,0 +1,165 @@
+{
+  "uid": "nyayaone-overview",
+  "title": "NyayaOne AI — Platform Overview",
+  "tags": ["nyayaone", "production"],
+  "timezone": "Asia/Kolkata",
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Platform Health",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(up{job=~'case-service|evidence-service|rag-service|identity-service'}) / count(up{job=~'case-service|evidence-service|rag-service|identity-service'}) * 100",
+          "legendFormat": "Service Health %"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "thresholds": {
+          "steps": [
+            { "color": "red", "value": null },
+            { "color": "yellow", "value": 90 },
+            { "color": "green", "value": 99 }
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Request Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total[5m])) by (job)",
+          "legendFormat": "{{ job }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2 }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Error Rate (%)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{status=~'5..'}[5m])) by (job) / sum(rate(http_requests_total[5m])) by (job) * 100",
+          "legendFormat": "{{ job }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "p99 Latency (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, job)) * 1000",
+          "legendFormat": "p99 {{ job }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms" }
+      }
+    },
+    {
+      "id": 5,
+      "title": "AI Inference Performance",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(ai_inference_duration_seconds_bucket[5m])) * 1000",
+          "legendFormat": "AI p95 Latency"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms" }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Active Cases",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 0, "y": 20 },
+      "targets": [
+        { "expr": "nyayaone_active_cases_total", "legendFormat": "Active Cases" }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Evidence Items",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 3, "y": 20 },
+      "targets": [
+        { "expr": "nyayaone_evidence_items_total", "legendFormat": "Evidence Items" }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "AI Insights Generated",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 6, "y": 20 },
+      "targets": [
+        { "expr": "increase(nyayaone_ai_insights_generated_total[24h])", "legendFormat": "Today" }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "eDiscovery Documents Processed",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 9, "y": 20 },
+      "targets": [
+        { "expr": "increase(nyayaone_ediscovery_documents_processed_total[24h])", "legendFormat": "Today" }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "PostgreSQL Connections",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 24 },
+      "targets": [
+        { "expr": "pg_stat_database_numbackends", "legendFormat": "{{ datname }}" }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Redis Memory Usage",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 24 },
+      "targets": [
+        {
+          "expr": "redis_memory_used_bytes / redis_memory_max_bytes * 100",
+          "legendFormat": "Memory Used %"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent" } }
+    }
+  ]
+}

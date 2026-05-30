@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartcity-config
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "smartcity.labels" . | nindent 4 }}
+data:
+  ENVIRONMENT: {{ .Values.environment | quote }}
+  ACR_NAME: {{ .Values.global.acrName | quote }}
+  IMAGE_TAG: {{ .Values.global.imageTag | quote }}
+  API_HOST: {{ .Values.ingress.hosts.api | quote }}
+  PORTAL_HOST: {{ .Values.ingress.hosts.portal | quote }}
+  ADMIN_HOST: {{ .Values.ingress.hosts.admin | quote }}

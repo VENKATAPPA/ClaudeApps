@@ -1,0 +1,64 @@
+@model List<TVS.RealEstate.Shared.DTOs.AgentDto>
+@{
+    ViewData["Title"] = "Our Expert Agents - TVS Real Estate";
+}
+
+<div class="tvs-breadcrumb">
+    <div class="container">
+        <nav><ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">Our Agents</li>
+        </ol></nav>
+    </div>
+</div>
+
+<div class="container section-pad">
+    <div class="text-center mb-5">
+        <p class="text-gold fw-semibold" style="font-size:0.85rem;letter-spacing:2px;">MEET THE TEAM</p>
+        <h1 class="tvs-section-title">Our Expert <span>Consultants</span></h1>
+        <div class="tvs-section-divider mx-auto"></div>
+        <p class="text-muted">Experienced professionals dedicated to finding you the perfect property</p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var a in Model)
+        {
+        <div class="col-lg-3 col-md-6">
+            <div class="agent-card">
+                <div style="width:90px;height:90px;border-radius:50%;background:rgba(201,162,39,0.15);border:3px solid #c9a227;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:2.2rem;color:#c9a227;">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="agent-name">@a.Name</div>
+                <div class="agent-agency">@a.AgencyName</div>
+                @if (!string.IsNullOrEmpty(a.City)) { <div style="font-size:0.8rem;color:#888;"><i class="fas fa-map-marker-alt text-gold me-1"></i>@a.City</div> }
+                <div class="agent-stats mt-3">
+                    <div><div class="agent-stat-num">@a.TotalListings</div><div class="agent-stat-label">Listings</div></div>
+                    <div><div class="agent-stat-num">@a.Experience</div><div class="agent-stat-label">Yrs Exp</div></div>
+                    <div><div class="agent-stat-num">@a.Rating.ToString("0.0")</div><div class="agent-stat-label">Rating</div></div>
+                </div>
+                <div class="agent-rating mt-2">
+                    @for (int i = 0; i < 5; i++)
+                    {
+                        if (i < (int)a.Rating) { <i class="fas fa-star"></i> }
+                        else { <i class="far fa-star"></i> }
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(a.Bio)) { <p style="font-size:0.82rem;color:#666;margin-top:12px;line-height:1.6;">@(a.Bio.Length > 100 ? a.Bio[..100] + "..." : a.Bio)</p> }
+                <div class="d-flex gap-2 mt-3">
+                    <a href="tel:@a.Phone" class="btn tvs-btn-gold flex-fill" style="font-size:0.8rem;padding:8px;"><i class="fas fa-phone-alt me-1"></i>Call</a>
+                    <a href="https://wa.me/@(a.Phone.Replace("+","").Replace(" ",""))" target="_blank" class="btn tvs-btn-whatsapp flex-fill" style="font-size:0.8rem;padding:8px;"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
+                </div>
+                <a asp-controller="Agents" asp-action="Detail" asp-route-id="@a.Id" class="btn tvs-btn-dark w-100 mt-2" style="font-size:0.82rem;">View Profile</a>
+            </div>
+        </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+    <div class="text-center py-5">
+        <i class="fas fa-users" style="font-size:4rem;color:#ddd;"></i>
+        <h4 class="mt-3 text-muted">No agents found</h4>
+    </div>
+    }
+</div>

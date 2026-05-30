@@ -1,0 +1,30 @@
+{{- if .Values.podDisruptionBudget.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: smartcity-api-pdb
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: smartcity-api
+    {{- include "smartcity.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.api.minAvailable }}
+  selector:
+    matchLabels:
+      app: smartcity-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: smartcity-portal-pdb
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: smartcity-portal
+    {{- include "smartcity.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.portal.minAvailable }}
+  selector:
+    matchLabels:
+      app: smartcity-portal
+{{- end }}

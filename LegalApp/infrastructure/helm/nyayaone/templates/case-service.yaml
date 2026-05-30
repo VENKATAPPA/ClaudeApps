@@ -1,0 +1,142 @@
+{{- if .Values.caseService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "nyayaone.fullname" . }}-case-service
+  namespace: nyayaone
+  labels:
+    {{- include "nyayaone.labels" . | nindent 4 }}
+    app.kubernetes.io/component: case-service
+    slot: {{ .Values.global.deployment.slot | default "blue" }}
+spec:
+  replicas: {{ .Values.caseService.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "nyayaone.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: case-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        {{- include "nyayaone.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: case-service
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8082"
+        prometheus.io/path: /metrics
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/component: case-service
+      containers:
+        - name: case-service
+          image: {{ .Values.caseService.image.repository }}:{{ include "nyayaone.imageTag" . }}
+          imagePullPolicy: {{ .Values.global.image.pullPolicy }}
+          ports:
+            - containerPort: 8082
+              name: http
+          env:
+            {{- include "nyayaone.commonEnv" . | nindent 12 }}
+            - name: ConnectionStrings__Postgres
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-db-secret
+                  key: connection-string
+          resources:
+            {{- toYaml .Values.caseService.resources | nindent 12 }}
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8082 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8082 }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      imagePullSecrets:
+        {{- toYaml .Values.global.imagePullSecrets | nindent 8 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "nyayaone.fullname" . }}-case-service
+  namespace: nyayaone
+  labels:
+    {{- include "nyayaone.labels" . | nindent 4 }}
+    app.kubernetes.io/component: case-service
+spec:
+  type: {{ .Values.caseService.service.type }}
+  selector:
+    {{- include "nyayaone.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: case-service
+  ports:
+    - port: {{ .Values.caseService.service.port }}
+      targetPort: http
+      name: http
+---
+{{- if .Values.caseService.hpa.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "nyayaone.fullname" . }}-case-service
+  namespace: nyayaone
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "nyayaone.fullname" . }}-case-service
+  minReplicas: {{ .Values.caseService.hpa.minReplicas }}
+  maxReplicas: {{ .Values.caseService.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 75
+{{- end }}
+---
+{{- if .Values.podDisruptionBudget.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "nyayaone.fullname" . }}-case-service
+  namespace: nyayaone
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "nyayaone.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: case-service
+{{- end }}
+{{- end }}

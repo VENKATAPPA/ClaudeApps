@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "targets": {
+    "net8.0": {
+      "TVS.RealEstate.Shared/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/TVS.RealEstate.Shared.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/TVS.RealEstate.Shared.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "TVS.RealEstate.Shared/1.0.0": {
+      "type": "project",
+      "path": "../TVS.RealEstate.Shared/TVS.RealEstate.Shared.csproj",
+      "msbuildProject": "../TVS.RealEstate.Shared/TVS.RealEstate.Shared.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net8.0": [
+      "TVS.RealEstate.Shared >= 1.0.0"
+    ]
+  },
+  "packageFolders": {
+    "C:\\Users\\venka\\.nuget\\packages\\": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "D:\\Claude Apps\\Realestatge\\TVS.RealEstate.Web\\TVS.RealEstate.Web.csproj",
+      "projectName": "TVS.RealEstate.Web",
+      "projectPath": "D:\\Claude Apps\\Realestatge\\TVS.RealEstate.Web\\TVS.RealEstate.Web.csproj",
+      "packagesPath": "C:\\Users\\venka\\.nuget\\packages\\",
+      "outputPath": "D:\\Claude Apps\\Realestatge\\TVS.RealEstate.Web\\obj\\",
+      "projectStyle": "PackageReference",
+      "configFilePaths": [
+        "C:\\Users\\venka\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+      ],
+      "originalTargetFrameworks": [
+        "net8.0"
+      ],
+      "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "projectReferences": {
+            "D:\\Claude Apps\\Realestatge\\TVS.RealEstate.Shared\\TVS.RealEstate.Shared.csproj": {
+              "projectPath": "D:\\Claude Apps\\Realestatge\\TVS.RealEstate.Shared\\TVS.RealEstate.Shared.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
+      }
+    },
+    "frameworks": {
+      "net8.0": {
+        "targetAlias": "net8.0",
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.AspNetCore.App": {
+            "privateAssets": "none"
+          },
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.403/PortableRuntimeIdentifierGraph.json"
+      }
+    }
+  }
+}

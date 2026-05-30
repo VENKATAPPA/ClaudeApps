@@ -1,0 +1,156 @@
+version: '3.9'
+
+services:
+  # ── SQL Server ────────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: smartcity_sqlserver
+    environment:
+      SA_PASSWORD: "${DB_PASSWORD:-SmartCity@2024!}"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "${DB_PASSWORD:-SmartCity@2024!}" -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── DbUp Migrations ────────────────────────────────────────
+  dbup:
+    build:
+      context: ./Database/SmartCity.DbUp
+      dockerfile: Dockerfile
+    container_name: smartcity_dbup
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=SmartCityDB;User Id=sa;Password=${DB_PASSWORD:-SmartCity@2024!};TrustServerCertificate=True;"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: "no"
+
+  # ── Backend API ────────────────────────────────────────────
+  api:
+    build:
+      context: ./Backend
+      dockerfile: SmartCity.API/Dockerfile
+    container_name: smartcity_api
+    ports:
+      - "5000:8080"
+      - "5001:8081"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080;https://+:8081"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=SmartCityDB;User Id=sa;Password=${DB_PASSWORD:-SmartCity@2024!};TrustServerCertificate=True;"
+      JWT__Secret: "${JWT_SECRET:-SmartCityJwtSecret2024SuperSecure!}"
+      JWT__Issuer: "SmartCityAPI"
+      JWT__Audience: "SmartCityClients"
+      Azure__BlobStorage__ConnectionString: "${AZURE_STORAGE_CONNECTION}"
+      Azure__Maps__SubscriptionKey: "${AZURE_MAPS_KEY}"
+      AI__ServiceUrl: "http://ai-service:8000"
+      SignalR__HubUrl: "/hubs/monitoring"
+    depends_on:
+      dbup:
+        condition: service_completed_successfully
+    volumes:
+      - api_uploads:/app/uploads
+
+  # ── AI Detection Service ───────────────────────────────────
+  ai-service:
+    build:
+      context: ./Backend/SmartCity.AI
+      dockerfile: Dockerfile
+    container_name: smartcity_ai
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_PATH: "/app/models/yolov8_smartcity.onnx"
+      CONFIDENCE_THRESHOLD: "0.45"
+      LOG_LEVEL: "INFO"
+      AZURE_STORAGE_CONNECTION: "${AZURE_STORAGE_CONNECTION}"
+    volumes:
+      - ai_models:/app/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ── Public Portal ──────────────────────────────────────────
+  public-portal:
+    build:
+      context: ./PublicPortal
+      dockerfile: Dockerfile
+    container_name: smartcity_portal
+    ports:
+      - "3000:80"
+    environment:
+      REACT_APP_API_URL: "http://localhost:5000/api"
+      REACT_APP_SIGNALR_URL: "http://localhost:5000"
+      REACT_APP_AZURE_MAPS_KEY: "${AZURE_MAPS_KEY}"
+    depends_on:
+      - api
+
+  # ── Admin Portal ───────────────────────────────────────────
+  admin-portal:
+    build:
+      context: ./AdminPortal
+      dockerfile: Dockerfile
+    container_name: smartcity_admin
+    ports:
+      - "3001:80"
+    environment:
+      REACT_APP_API_URL: "http://localhost:5000/api"
+      REACT_APP_SIGNALR_URL: "http://localhost:5000"
+      REACT_APP_AZURE_MAPS_KEY: "${AZURE_MAPS_KEY}"
+    depends_on:
+      - api
+
+  # ── Redis (Cache + SignalR Backplane) ──────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: smartcity_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass "${REDIS_PASSWORD:-redis2024}"
+    volumes:
+      - redis_data:/data
+
+  # ── Azurite (Local Azure Storage Emulator) ─────────────────
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: smartcity_azurite
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    volumes:
+      - azurite_data:/data
+
+  # ── Seq (Structured Logging) ───────────────────────────────
+  seq:
+    image: datalust/seq:latest
+    container_name: smartcity_seq
+    ports:
+      - "5341:80"
+    environment:
+      ACCEPT_EULA: "Y"
+    volumes:
+      - seq_data:/data
+
+volumes:
+  sqlserver_data:
+  ai_models:
+  api_uploads:
+  redis_data:
+  azurite_data:
+  seq_data:
+
+networks:
+  default:
+    name: smartcity_network

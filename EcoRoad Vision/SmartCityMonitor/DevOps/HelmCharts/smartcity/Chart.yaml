@@ -1,0 +1,19 @@
+apiVersion: v2
+name: smartcity
+description: SmartCity Road & Environmental Monitoring Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - smartcity
+  - road-monitoring
+  - environmental
+  - iot
+  - ai
+home: https://github.com/smartcity/smartcity-monitor
+maintainers:
+  - name: SmartCity DevOps Team
+    email: devops@smartcity.gov
+dependencies: []
+annotations:
+  category: Infrastructure

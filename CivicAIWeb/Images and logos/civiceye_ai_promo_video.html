@@ -1,0 +1,683 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  #ce-root{width:100%;background:#000;font-family:'Inter',sans-serif;overflow:hidden;position:relative}
+  .scene{display:none;width:100%;min-height:480px;position:relative;overflow:hidden}
+  .scene.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .orbitron{font-family:'Orbitron',monospace}
+
+  /* PROGRESS BAR */
+  #progress-bar{position:absolute;top:0;left:0;height:3px;background:linear-gradient(90deg,#00f5c4,#0080ff);transition:width 0.4s;z-index:100}
+  #scene-label{position:absolute;top:12px;right:14px;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:2px;z-index:100;font-family:'Orbitron',monospace}
+  #ctrl-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#0a0a0a;border-top:1px solid #1a1a1a}
+  .ctrl-btn{background:transparent;border:1px solid #333;color:#aaa;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;transition:all 0.2s}
+  .ctrl-btn:hover{border-color:#00f5c4;color:#00f5c4}
+  #scene-dots{display:flex;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#222;cursor:pointer;transition:all 0.3s;border:1px solid #333}
+  .dot.active{background:#00f5c4;box-shadow:0 0 6px #00f5c4}
+  .dot.done{background:#0080ff}
+
+  /* SCENE 1 — INTRO */
+  #s1{background:#000}
+  .city-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#0a1628 0%,#000 70%)}
+  .grid-overlay{position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,196,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,196,0.05) 1px,transparent 1px);background-size:40px 40px}
+  .building{position:absolute;bottom:0;background:linear-gradient(to top,#0d1f3c,#091428);border:1px solid rgba(0,128,255,0.15)}
+  .b-light{position:absolute;width:2px;height:2px;background:#00f5c4;border-radius:50%;animation:blink 2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+  .scan-line{position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,#00f5c4,transparent);animation:scan 3s linear infinite;opacity:0.6}
+  @keyframes scan{0%{top:0%}100%{top:100%}}
+  .s1-text{position:relative;z-index:10;text-align:center}
+  .brand-logo{font-family:'Orbitron',monospace;font-size:42px;font-weight:900;color:#fff;letter-spacing:4px}
+  .brand-logo span{color:#00f5c4}
+  .tagline{font-size:14px;color:rgba(255,255,255,0.6);letter-spacing:3px;margin-top:8px}
+  .headline{font-size:13px;color:#00f5c4;letter-spacing:2px;margin-top:24px;opacity:0;animation:fadeUp 1s 1.5s forwards}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .ai-ring{position:absolute;border-radius:50%;border:1px solid rgba(0,245,196,0.15);animation:ringPulse 3s infinite}
+  @keyframes ringPulse{0%{transform:scale(1);opacity:0.6}100%{transform:scale(1.8);opacity:0}}
+  .drone-dot{position:absolute;width:4px;height:4px;background:#0080ff;border-radius:50%;animation:droneFly 8s linear infinite}
+  @keyframes droneFly{0%{left:-10px;top:40%}100%{left:110%;top:30%}}
+
+  /* SCENE 2 — RIDER */
+  #s2{background:#0a0c10}
+  .road-bg{position:absolute;inset:0;background:linear-gradient(to bottom,#0f1823 0%,#141c28 40%,#1a2235 100%)}
+  .road-stripe{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:8px;height:30%;background:repeating-linear-gradient(to bottom,#f59e0b 0px,#f59e0b 30px,transparent 30px,transparent 60px);opacity:0.5}
+  .app-mockup{background:#0d1117;border:1.5px solid #00f5c4;border-radius:20px;padding:0;width:180px;overflow:hidden;position:relative;z-index:10;box-shadow:0 0 40px rgba(0,245,196,0.15)}
+  .app-status{background:#00f5c4;padding:4px 12px;font-size:9px;color:#000;font-weight:600;letter-spacing:1px;text-align:center;font-family:'Orbitron',monospace}
+  .app-map{background:#0a1628;height:100px;position:relative;overflow:hidden}
+  .map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,128,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(0,128,255,0.1) 1px,transparent 1px);background-size:20px 20px}
+  .gps-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:10px;height:10px;background:#00f5c4;border-radius:50%;box-shadow:0 0 15px #00f5c4;animation:gpsPulse 1.5s infinite}
+  @keyframes gpsPulse{0%,100%{box-shadow:0 0 5px #00f5c4}50%{box-shadow:0 0 20px #00f5c4,0 0 40px rgba(0,245,196,0.4)}}
+  .gps-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(0,245,196,0.4);animation:gpsRing 2s infinite}
+  @keyframes gpsRing{0%{width:10px;height:10px;opacity:0.8}100%{width:60px;height:60px;opacity:0}}
+  .app-stats{padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .stat-item{background:#111827;border-radius:6px;padding:4px 6px;text-align:center}
+  .stat-label{font-size:7px;color:rgba(255,255,255,0.4);letter-spacing:1px}
+  .stat-value{font-size:11px;color:#00f5c4;font-family:'Orbitron',monospace;font-weight:700}
+  .scan-active{padding:6px 10px;background:rgba(0,245,196,0.08);border-top:1px solid rgba(0,245,196,0.15);font-size:8px;color:#00f5c4;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+  .pulse-dot{width:6px;height:6px;background:#00f5c4;border-radius:50%;animation:blink 1s infinite}
+  .rider-info{position:relative;z-index:10;margin-left:30px}
+  .rider-info h3{font-family:'Orbitron',monospace;color:#fff;font-size:18px;font-weight:700}
+  .rider-info p{color:rgba(255,255,255,0.5);font-size:12px;margin-top:4px;letter-spacing:1px}
+
+  /* SCENE 3 — AI SCAN */
+  #s3{background:#050810}
+  .camera-feed{width:320px;height:220px;background:#0a0c10;border:2px solid rgba(0,245,196,0.3);border-radius:8px;position:relative;overflow:hidden;z-index:10}
+  .road-scene{position:absolute;inset:0;background:linear-gradient(to bottom,#0f1620 0%,#1a2a1a 60%,#2a3020 100%)}
+  .scan-overlay{position:absolute;inset:0;background:linear-gradient(rgba(0,245,196,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,196,0.03) 1px,transparent 1px);background-size:16px 16px}
+  .hud-corner{position:absolute;width:20px;height:20px;border-color:#00f5c4;border-style:solid;border-width:2px}
+  .hud-tl{top:6px;left:6px;border-right:none;border-bottom:none}
+  .hud-tr{top:6px;right:6px;border-left:none;border-bottom:none}
+  .hud-bl{bottom:6px;left:6px;border-right:none;border-top:none}
+  .hud-br{bottom:6px;right:6px;border-left:none;border-top:none}
+  .detection-box{position:absolute;border:2px solid;animation:detectAppear 0.5s ease}
+  @keyframes detectAppear{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+  .detection-box.road{border-color:#ff4444;background:rgba(255,68,68,0.08)}
+  .detection-box.obj{border-color:#00f5c4;background:rgba(0,245,196,0.05)}
+  .det-label{position:absolute;top:-18px;left:0;font-size:8px;font-family:'Orbitron',monospace;padding:2px 6px;border-radius:3px;white-space:nowrap;font-weight:700}
+  .det-label.road{background:#ff4444;color:#fff}
+  .det-label.obj{background:#00f5c4;color:#000}
+  .scan-bar{position:absolute;width:100%;height:3px;background:linear-gradient(90deg,transparent,#00f5c4,transparent);opacity:0.8;animation:scanV 2s linear infinite}
+  @keyframes scanV{0%{top:0}100%{top:100%}}
+  .gps-info{position:absolute;bottom:6px;right:6px;font-size:7px;color:#00f5c4;font-family:'Orbitron',monospace;text-align:right;line-height:1.4}
+  .ai-metrics{position:relative;z-index:10;margin-left:20px;display:flex;flex-direction:column;gap:8px}
+  .metric-chip{background:#0d1117;border:1px solid rgba(0,245,196,0.2);border-radius:8px;padding:8px 14px;min-width:160px}
+  .metric-chip .mc-label{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px}
+  .metric-chip .mc-val{font-size:16px;color:#00f5c4;font-family:'Orbitron',monospace;font-weight:700}
+  .mc-bar{height:3px;background:#111;border-radius:2px;margin-top:4px;overflow:hidden}
+  .mc-fill{height:100%;background:linear-gradient(90deg,#00f5c4,#0080ff);border-radius:2px;animation:fillAnim 2s ease forwards}
+  @keyframes fillAnim{from{width:0}to{width:var(--w)}}
+
+  /* SCENE 4 — POTHOLE */
+  #s4{background:#08050a}
+  .alert-card{background:#0d0d14;border:2px solid #ff4444;border-radius:12px;padding:20px 24px;width:300px;position:relative;z-index:10;animation:alertPop 0.6s ease}
+  @keyframes alertPop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .alert-icon{font-size:32px;text-align:center}
+  .alert-title{font-family:'Orbitron',monospace;color:#ff4444;font-size:16px;font-weight:700;text-align:center;margin:10px 0 4px;letter-spacing:2px}
+  .alert-conf{text-align:center;font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:14px}
+  .conf-bar{height:6px;background:#1a1a1a;border-radius:3px;overflow:hidden}
+  .conf-fill{height:100%;background:linear-gradient(90deg,#ff6b35,#ff4444);border-radius:3px;width:0;animation:confFill 1.5s 0.5s forwards}
+  @keyframes confFill{to{width:96%}}
+  .conf-pct{font-family:'Orbitron',monospace;color:#ff4444;font-size:28px;font-weight:900;text-align:center;margin:8px 0}
+  .gps-tag{background:#0a1628;border:1px solid rgba(0,128,255,0.3);border-radius:6px;padding:6px 10px;margin-top:10px;font-size:9px;color:#0080ff;font-family:'Orbitron',monospace;display:flex;align-items:center;gap:6px}
+  .severity-row{display:flex;gap:4px;margin-top:10px;justify-content:center}
+  .sev-dot{width:14px;height:14px;border-radius:50%}
+  .upload-anim{margin-top:12px;font-size:9px;color:#00f5c4;text-align:center;letter-spacing:1px;font-family:'Orbitron',monospace;animation:uploadBlink 1s infinite}
+  @keyframes uploadBlink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+  /* SCENE 5 — GARBAGE */
+  #s5{background:#050c08}
+  .garbage-card{background:#0d1408;border:2px solid #f59e0b;border-radius:12px;padding:20px 24px;width:300px;position:relative;z-index:10;animation:alertPop 0.6s ease}
+  .garbage-title{font-family:'Orbitron',monospace;color:#f59e0b;font-size:15px;font-weight:700;text-align:center;letter-spacing:2px;margin:10px 0 4px}
+  .env-badge{display:inline-block;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);border-radius:20px;padding:3px 12px;font-size:9px;color:#f59e0b;letter-spacing:1px;margin:0 auto;display:block;text-align:center;width:fit-content;margin:6px auto}
+  .scan-img{width:100%;height:80px;background:#111;border-radius:8px;overflow:hidden;position:relative;margin:10px 0}
+  .img-fill{position:absolute;inset:0;background:linear-gradient(135deg,#1a2010 0%,#2d3820 50%,#151c10 100%);display:flex;align-items:center;justify-content:center}
+  .seg-box{position:absolute;border:1.5px solid #f59e0b;background:rgba(245,158,11,0.12)}
+  .env-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .env-item{background:#0a1005;border-radius:6px;padding:6px 8px;text-align:center;border:1px solid rgba(245,158,11,0.1)}
+  .env-val{font-size:14px;color:#f59e0b;font-family:'Orbitron',monospace;font-weight:700}
+  .env-lbl{font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:1px}
+
+  /* SCENE 6 — TREE */
+  #s6{background:#020a04}
+  .tree-card{background:#040e06;border:2px solid #22c55e;border-radius:12px;padding:20px 24px;width:300px;z-index:10;animation:alertPop 0.6s ease}
+  .tree-title{font-family:'Orbitron',monospace;color:#22c55e;font-size:15px;font-weight:700;text-align:center;letter-spacing:2px;margin:10px 0}
+  .tree-row{display:flex;justify-content:space-around;margin:14px 0}
+  .tree-item{text-align:center}
+  .tree-icon{font-size:28px;animation:treeSway 3s ease-in-out infinite}
+  @keyframes treeSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .tree-val{font-size:18px;color:#22c55e;font-family:'Orbitron',monospace;font-weight:700}
+  .tree-lbl{font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:1px}
+  .co2-bar-wrap{margin-top:10px}
+  .co2-label{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:4px}
+  .co2-bar{height:8px;background:#0a1a0a;border-radius:4px;overflow:hidden}
+  .co2-fill{height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:4px;width:0;animation:fillAnim 2s 0.5s forwards;--w:78%}
+  .env-score{text-align:center;margin-top:12px}
+  .score-num{font-size:36px;color:#22c55e;font-family:'Orbitron',monospace;font-weight:900}
+  .score-lbl{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px}
+
+  /* SCENE 7 — DASHBOARD */
+  #s7{background:#030810}
+  .dashboard{width:100%;max-width:640px;z-index:10;padding:0 10px}
+  .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .dash-title{font-family:'Orbitron',monospace;color:#fff;font-size:14px;font-weight:700;letter-spacing:2px}
+  .live-badge{background:rgba(255,68,68,0.15);border:1px solid rgba(255,68,68,0.4);border-radius:20px;padding:3px 10px;font-size:9px;color:#ff4444;letter-spacing:1px;display:flex;align-items:center;gap:4px}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .kpi{background:#0a0d14;border:1px solid rgba(0,128,255,0.15);border-radius:8px;padding:8px;text-align:center}
+  .kpi-num{font-size:20px;color:#00f5c4;font-family:'Orbitron',monospace;font-weight:900}
+  .kpi-lbl{font-size:7px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-top:2px}
+  .map-panel{background:#060c18;border:1px solid rgba(0,128,255,0.2);border-radius:8px;height:160px;position:relative;overflow:hidden}
+  .map-base{position:absolute;inset:0;background-image:linear-gradient(rgba(0,128,255,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,128,255,0.07) 1px,transparent 1px);background-size:24px 24px}
+  .map-road{position:absolute;background:rgba(0,128,255,0.12);border-radius:3px}
+  .map-marker{position:absolute;width:10px;height:10px;border-radius:50%;animation:markerPulse 2s infinite}
+  @keyframes markerPulse{0%,100%{box-shadow:0 0 0 0 currentColor}50%{box-shadow:0 0 0 8px transparent}}
+  .m-red{background:#ff4444;color:#ff4444}
+  .m-amber{background:#f59e0b;color:#f59e0b}
+  .m-green{background:#22c55e;color:#22c55e}
+  .heat-zones{position:absolute;inset:0;pointer-events:none}
+  .heat-zone{position:absolute;border-radius:50%;opacity:0.15}
+  .hz-red{background:radial-gradient(#ff4444,transparent);width:80px;height:80px}
+  .hz-amber{background:radial-gradient(#f59e0b,transparent);width:60px;height:60px}
+  .feed-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .feed-item{background:#080d14;border:1px solid rgba(0,128,255,0.1);border-radius:6px;padding:8px 10px;display:flex;align-items:center;gap:8px;animation:feedSlide 0.5s ease}
+  @keyframes feedSlide{from{transform:translateX(-10px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .feed-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .feed-text{font-size:9px;color:rgba(255,255,255,0.6);line-height:1.4}
+  .feed-time{font-size:8px;color:rgba(255,255,255,0.3);font-family:'Orbitron',monospace}
+
+  /* SCENE 8 — ACTION */
+  #s8{background:#060810}
+  .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:500px;z-index:10;padding:0 10px}
+  .action-card{background:#0a0d14;border-radius:10px;padding:14px;border:1px solid}
+  .ac-repair{border-color:rgba(255,68,68,0.3)}
+  .ac-clean{border-color:rgba(245,158,11,0.3)}
+  .ac-alert{border-color:rgba(0,128,255,0.3)}
+  .ac-result{border-color:rgba(34,197,94,0.3)}
+  .ac-icon{font-size:24px;margin-bottom:8px}
+  .ac-title{font-size:10px;font-family:'Orbitron',monospace;color:#fff;letter-spacing:1px;font-weight:700}
+  .ac-status{font-size:9px;color:rgba(255,255,255,0.4);margin-top:4px}
+  .progress-mini{height:4px;background:#1a1a1a;border-radius:2px;margin-top:8px;overflow:hidden}
+  .pm-fill{height:100%;border-radius:2px;animation:fillAnim 2s ease forwards}
+  .pm-red{background:#ff4444;--w:85%}
+  .pm-amber{background:#f59e0b;--w:60%}
+  .pm-blue{background:#0080ff;--w:95%}
+  .pm-green{background:#22c55e;--w:40%}
+
+  /* SCENE 9 — TRANSFORM */
+  #s9{background:#020508}
+  .transform-split{display:flex;gap:2px;width:100%;max-width:500px;height:240px;z-index:10;border-radius:12px;overflow:hidden}
+  .before-side,.after-side{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .before-side{background:linear-gradient(to bottom,#1a1208 0%,#2a1a0a 100%)}
+  .after-side{background:linear-gradient(to bottom,#041208 0%,#062010 100%)}
+  .ba-label{position:absolute;top:10px;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;font-weight:700;padding:3px 10px;border-radius:4px}
+  .b-label{background:rgba(255,68,68,0.15);color:#ff4444;border:1px solid rgba(255,68,68,0.3)}
+  .a-label{background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3)}
+  .road-before{position:absolute;bottom:0;left:0;right:0;height:60%;background:repeating-linear-gradient(0deg,#2a2010 0px,#2a2010 2px,#1a1508 2px,#1a1508 8px)}
+  .road-after{position:absolute;bottom:0;left:0;right:0;height:60%;background:linear-gradient(to top,#0a1208,#102010)}
+  .crack{position:absolute;background:#ff4444;opacity:0.6}
+  .trees-after{position:absolute;bottom:40%;display:flex;gap:6px}
+  .tree-s{font-size:20px;animation:treeSway 2s ease-in-out infinite}
+  .divider-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;width:2px;height:60%;opacity:0.1;z-index:5}
+  .stats-after{position:absolute;bottom:8px;right:8px;font-size:7px;font-family:'Orbitron',monospace;color:#22c55e;text-align:right;line-height:1.6}
+
+  /* SCENE 10 — FINAL */
+  #s10{background:#000;min-height:480px}
+  .final-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#030a18 0%,#000 80%)}
+  .eye-logo{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;animation:logoReveal 1.5s ease forwards}
+  @keyframes logoReveal{from{opacity:0;transform:scale(0.7)}to{opacity:1;transform:scale(1)}}
+  .eye-svg{width:100px;height:60px;margin-bottom:16px}
+  .final-brand{font-family:'Orbitron',monospace;font-size:36px;font-weight:900;color:#fff;letter-spacing:6px;text-align:center}
+  .final-brand span{color:#00f5c4}
+  .final-tagline{font-size:13px;color:rgba(255,255,255,0.5);letter-spacing:3px;text-align:center;margin-top:8px}
+  .final-ring{position:absolute;border-radius:50%;border:1px solid rgba(0,245,196,0.1);animation:finalRing 4s ease-out infinite}
+  .final-stat-row{display:flex;gap:24px;margin-top:32px;position:relative;z-index:10}
+  .final-stat{text-align:center}
+  .fs-num{font-family:'Orbitron',monospace;font-size:24px;color:#00f5c4;font-weight:900}
+  .fs-lbl{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-top:2px}
+  @keyframes finalRing{0%{transform:scale(0.5);opacity:0.6}100%{transform:scale(3);opacity:0}}
+</style>
+
+<h2 class="sr-only">CivicEye AI — Cinematic Promotional Explainer Video</h2>
+<div id="ce-root">
+  <div id="progress-bar" style="width:10%"></div>
+  <div id="scene-label">SCENE 01 / 10</div>
+
+  <!-- SCENE 1: INTRO -->
+  <div class="scene active" id="s1">
+    <div class="city-bg"></div>
+    <div class="grid-overlay"></div>
+    <div class="scan-line"></div>
+    <div class="drone-dot"></div>
+    <!-- buildings -->
+    <div class="building" style="left:5%;width:50px;height:160px;bottom:0"></div>
+    <div class="building" style="left:12%;width:35px;height:220px;bottom:0"></div>
+    <div class="building" style="left:20%;width:60px;height:180px;bottom:0"></div>
+    <div class="building" style="left:30%;width:40px;height:280px;bottom:0"></div>
+    <div class="building" style="left:40%;width:70px;height:200px;bottom:0"></div>
+    <div class="building" style="left:55%;width:45px;height:260px;bottom:0"></div>
+    <div class="building" style="left:65%;width:55px;height:190px;bottom:0"></div>
+    <div class="building" style="left:75%;width:35px;height:240px;bottom:0"></div>
+    <div class="building" style="left:82%;width:65px;height:170px;bottom:0"></div>
+    <div class="building" style="right:5%;width:40px;height:210px;bottom:0"></div>
+    <!-- lights -->
+    <div class="b-light" style="left:30%;top:30%;animation-delay:0.3s"></div>
+    <div class="b-light" style="left:55%;top:20%;animation-delay:0.7s"></div>
+    <div class="b-light" style="left:65%;top:35%;animation-delay:1.1s"></div>
+    <div class="b-light" style="left:75%;top:25%;animation-delay:0.5s"></div>
+    <!-- AI rings -->
+    <div class="ai-ring" style="width:200px;height:200px;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);animation-delay:0s"></div>
+    <div class="ai-ring" style="width:300px;height:300px;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);animation-delay:1s"></div>
+    <div class="s1-text">
+      <div class="brand-logo orbitron">CIVIC<span>EYE</span> AI</div>
+      <div class="tagline">SEE EVERY ROAD. PROTECT EVERY CITY.</div>
+      <div class="headline orbitron">AI-POWERED SMART ROAD & ENVIRONMENTAL INTELLIGENCE</div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: RIDER STARTS -->
+  <div class="scene" id="s2">
+    <div class="road-bg"></div>
+    <div class="road-stripe"></div>
+    <div style="display:flex;align-items:center;gap:24px;position:relative;z-index:10;padding:20px">
+      <div class="app-mockup">
+        <div class="app-status orbitron">● CIVICEYE AI — ACTIVE</div>
+        <div class="app-map">
+          <div class="map-grid"></div>
+          <div class="gps-ring"></div>
+          <div class="gps-ring" style="animation-delay:0.7s"></div>
+          <div class="gps-dot"></div>
+          <div style="position:absolute;bottom:4px;left:6px;font-size:7px;color:rgba(0,245,196,0.6);font-family:'Orbitron',monospace">18.9647°N 72.8258°E</div>
+        </div>
+        <div class="app-stats">
+          <div class="stat-item"><div class="stat-label">SPEED</div><div class="stat-value">24 km/h</div></div>
+          <div class="stat-item"><div class="stat-label">COVERAGE</div><div class="stat-value">2.4 km</div></div>
+          <div class="stat-item"><div class="stat-label">ISSUES</div><div class="stat-value">3</div></div>
+          <div class="stat-item"><div class="stat-label">SIGNAL</div><div class="stat-value">4G LTE</div></div>
+        </div>
+        <div class="scan-active">
+          <div class="pulse-dot"></div>
+          <span class="orbitron" style="font-size:8px">ROAD MONITORING ACTIVE</span>
+        </div>
+      </div>
+      <div class="rider-info">
+        <h3 class="orbitron">JOURNEY STARTED</h3>
+        <p style="color:rgba(0,245,196,0.8);margin-top:6px;font-size:11px">Mumbai Eastern Express Highway</p>
+        <p style="color:rgba(255,255,255,0.4);font-size:11px">Early morning patrol — 06:14 AM</p>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:10px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:8px">
+            <span style="color:#00f5c4;font-family:'Orbitron',monospace;font-size:10px">✓</span> GPS Tracking Enabled
+          </div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:8px">
+            <span style="color:#00f5c4;font-family:'Orbitron',monospace;font-size:10px">✓</span> AI Camera Activated
+          </div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:8px">
+            <span style="color:#00f5c4;font-family:'Orbitron',monospace;font-size:10px">✓</span> Live Sync to Server
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: AI ROAD SCAN -->
+  <div class="scene" id="s3">
+    <div style="background:#050810;position:absolute;inset:0"></div>
+    <div style="display:flex;align-items:center;gap:20px;position:relative;z-index:10;padding:20px;flex-wrap:wrap;justify-content:center">
+      <div class="camera-feed">
+        <div class="road-scene"></div>
+        <div class="scan-overlay"></div>
+        <div class="scan-bar"></div>
+        <!-- road crack box -->
+        <div class="detection-box road" style="left:20%;top:55%;width:80px;height:40px">
+          <div class="det-label road">CRACK</div>
+        </div>
+        <!-- pothole box -->
+        <div class="detection-box road" style="left:55%;top:60%;width:60px;height:35px;animation-delay:0.8s">
+          <div class="det-label road">POTHOLE</div>
+        </div>
+        <!-- vehicle box -->
+        <div class="detection-box obj" style="left:35%;top:20%;width:70px;height:50px;animation-delay:1.2s">
+          <div class="det-label obj">VEHICLE</div>
+        </div>
+        <div class="hud-corner hud-tl"></div>
+        <div class="hud-corner hud-tr"></div>
+        <div class="hud-corner hud-bl"></div>
+        <div class="hud-corner hud-br"></div>
+        <div class="gps-info">
+          <div>LAT: 18.9647°</div>
+          <div>LNG: 72.8258°</div>
+          <div style="color:#0080ff">SCAN: ACTIVE</div>
+        </div>
+        <div style="position:absolute;top:6px;left:8px;font-size:7px;color:#00f5c4;font-family:'Orbitron',monospace;background:rgba(0,0,0,0.5);padding:2px 6px;border-radius:3px">REC ● HD</div>
+        <div style="position:absolute;top:22px;left:8px;font-size:7px;color:rgba(255,255,255,0.4);font-family:'Orbitron',monospace">06:14:32</div>
+      </div>
+      <div class="ai-metrics">
+        <div style="font-family:'Orbitron',monospace;color:#00f5c4;font-size:11px;letter-spacing:2px;margin-bottom:6px">AI ANALYTICS</div>
+        <div class="metric-chip">
+          <div class="mc-label">OBJECTS DETECTED</div>
+          <div class="mc-val">14</div>
+          <div class="mc-bar"><div class="mc-fill" style="--w:70%"></div></div>
+        </div>
+        <div class="metric-chip">
+          <div class="mc-label">ROAD COVERAGE</div>
+          <div class="mc-val">97.2%</div>
+          <div class="mc-bar"><div class="mc-fill" style="--w:97%"></div></div>
+        </div>
+        <div class="metric-chip">
+          <div class="mc-label">MODEL ACCURACY</div>
+          <div class="mc-val">94.8%</div>
+          <div class="mc-bar"><div class="mc-fill" style="--w:95%"></div></div>
+        </div>
+        <div class="metric-chip">
+          <div class="mc-label">FRAMES/SEC</div>
+          <div class="mc-val">30 FPS</div>
+          <div class="mc-bar"><div class="mc-fill" style="--w:100%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: POTHOLE DETECTION -->
+  <div class="scene" id="s4">
+    <div style="background:radial-gradient(ellipse at center,#1a0505 0%,#08050a 70%);position:absolute;inset:0"></div>
+    <div class="alert-card">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-title">POTHOLE DETECTED</div>
+      <div class="alert-conf">AI Confidence Score</div>
+      <div class="conf-bar"><div class="conf-fill"></div></div>
+      <div class="conf-pct">96%</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+        <div style="background:#0a0a14;border-radius:6px;padding:6px;text-align:center;border:1px solid rgba(255,68,68,0.15)">
+          <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:1px">SEVERITY</div>
+          <div style="font-size:14px;color:#ff4444;font-family:'Orbitron',monospace;font-weight:700">HIGH</div>
+        </div>
+        <div style="background:#0a0a14;border-radius:6px;padding:6px;text-align:center;border:1px solid rgba(255,68,68,0.15)">
+          <div style="font-size:8px;color:rgba(255,255,255,0.4);letter-spacing:1px">AREA</div>
+          <div style="font-size:14px;color:#ff4444;font-family:'Orbitron',monospace;font-weight:700">0.8 m²</div>
+        </div>
+      </div>
+      <div class="gps-tag">
+        <span>📍</span>
+        <span>18.9647°N 72.8258°E — KM 14.3</span>
+      </div>
+      <div class="severity-row">
+        <div class="sev-dot" style="background:#22c55e" title="Low"></div>
+        <div class="sev-dot" style="background:#f59e0b" title="Medium"></div>
+        <div class="sev-dot" style="background:#ff4444;box-shadow:0 0 8px #ff4444" title="High"></div>
+        <div class="sev-dot" style="background:#888" title="Critical"></div>
+      </div>
+      <div class="upload-anim orbitron">↑ UPLOADING TO MUNICIPALITY...</div>
+    </div>
+  </div>
+
+  <!-- SCENE 5: GARBAGE DETECTION -->
+  <div class="scene" id="s5">
+    <div style="background:radial-gradient(ellipse at center,#120e02 0%,#050c08 70%);position:absolute;inset:0"></div>
+    <div class="garbage-card">
+      <div style="font-size:28px;text-align:center">🗑️</div>
+      <div class="garbage-title">ILLEGAL GARBAGE DETECTED</div>
+      <div class="env-badge orbitron">ENVIRONMENTAL VIOLATION</div>
+      <div class="scan-img">
+        <div class="img-fill">
+          <span style="font-size:9px;color:rgba(255,255,255,0.3);font-family:'Orbitron',monospace">AI CAPTURED IMAGE</span>
+        </div>
+        <div class="seg-box" style="left:20%;top:15%;width:60%;height:70%">
+          <div style="position:absolute;top:-16px;left:0;font-size:7px;background:#f59e0b;color:#000;padding:1px 6px;border-radius:2px;font-family:'Orbitron',monospace;font-weight:700">WASTE ZONE</div>
+        </div>
+      </div>
+      <div class="env-metrics">
+        <div class="env-item">
+          <div class="env-val">47 m²</div>
+          <div class="env-lbl">AREA AFFECTED</div>
+        </div>
+        <div class="env-item">
+          <div class="env-val">HIGH</div>
+          <div class="env-lbl">RISK LEVEL</div>
+        </div>
+        <div class="env-item">
+          <div class="env-val">Ward 42</div>
+          <div class="env-lbl">MUNICIPALITY</div>
+        </div>
+        <div class="env-item">
+          <div class="env-val">ALERT</div>
+          <div class="env-lbl" style="color:#f59e0b">STATUS</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:8px;color:#f59e0b;text-align:center;font-family:'Orbitron',monospace;letter-spacing:1px;animation:uploadBlink 1s infinite">↑ SENDING ALERT TO CLEAN INDIA MISSION...</div>
+    </div>
+  </div>
+
+  <!-- SCENE 6: TREE MONITORING -->
+  <div class="scene" id="s6">
+    <div style="background:radial-gradient(ellipse at center,#041006 0%,#020a04 70%);position:absolute;inset:0"></div>
+    <div class="tree-card">
+      <div style="font-size:28px;text-align:center">🌳</div>
+      <div class="tree-title">TREE MONITORING ACTIVE</div>
+      <div class="tree-row">
+        <div class="tree-item">
+          <div class="tree-icon">🌳</div>
+          <div class="tree-val">247</div>
+          <div class="tree-lbl">TREES MAPPED</div>
+        </div>
+        <div class="tree-item">
+          <div class="tree-icon">🌱</div>
+          <div class="tree-val">12</div>
+          <div class="tree-lbl">NEW SAPLINGS</div>
+        </div>
+        <div class="tree-item">
+          <div class="tree-icon">⚠️</div>
+          <div class="tree-val">3</div>
+          <div class="tree-lbl">AT RISK</div>
+        </div>
+      </div>
+      <div class="co2-bar-wrap">
+        <div class="co2-label">CO₂ ABSORPTION CAPACITY</div>
+        <div class="co2-bar"><div class="co2-fill"></div></div>
+        <div style="text-align:right;font-size:8px;color:#22c55e;font-family:'Orbitron',monospace;margin-top:2px">78%</div>
+      </div>
+      <div class="env-score">
+        <div class="score-num">82</div>
+        <div class="score-lbl">ENVIRONMENTAL HEALTH SCORE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 7: LIVE DASHBOARD -->
+  <div class="scene" id="s7">
+    <div style="background:#030810;position:absolute;inset:0"></div>
+    <div style="background-image:linear-gradient(rgba(0,128,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,128,255,0.04) 1px,transparent 1px);background-size:32px 32px;position:absolute;inset:0"></div>
+    <div class="dashboard">
+      <div class="dash-header">
+        <div class="dash-title orbitron">SMART CITY COMMAND CENTER</div>
+        <div class="live-badge"><span style="width:6px;height:6px;background:#ff4444;border-radius:50%;animation:blink 1s infinite"></span> LIVE</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-num">147</div><div class="kpi-lbl">ISSUES LOGGED</div></div>
+        <div class="kpi"><div class="kpi-num">38</div><div class="kpi-lbl">ACTIVE RIDERS</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:#f59e0b">23</div><div class="kpi-lbl">PENDING REPAIR</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:#22c55e">94%</div><div class="kpi-lbl">CITY HEALTH</div></div>
+      </div>
+      <div class="map-panel">
+        <div class="map-base"></div>
+        <!-- roads -->
+        <div class="map-road" style="top:40%;left:0;right:0;height:12px"></div>
+        <div class="map-road" style="top:0;bottom:0;left:45%;width:10px"></div>
+        <div class="map-road" style="top:70%;left:0;right:0;height:8px"></div>
+        <!-- heat zones -->
+        <div class="heat-zones">
+          <div class="heat-zone hz-red" style="left:20%;top:25%"></div>
+          <div class="heat-zone hz-red" style="left:60%;top:45%"></div>
+          <div class="heat-zone hz-amber" style="left:35%;top:55%"></div>
+          <div class="heat-zone hz-amber" style="left:75%;top:20%"></div>
+        </div>
+        <!-- markers -->
+        <div class="map-marker m-red" style="left:24%;top:30%"></div>
+        <div class="map-marker m-red" style="left:62%;top:48%"></div>
+        <div class="map-marker m-amber" style="left:37%;top:60%"></div>
+        <div class="map-marker m-green" style="left:50%;top:70%"></div>
+        <div class="map-marker m-green" style="left:80%;top:35%"></div>
+        <div style="position:absolute;bottom:6px;left:8px;font-size:8px;color:rgba(0,128,255,0.7);font-family:'Orbitron',monospace">MUMBAI GIS — REAL TIME</div>
+      </div>
+      <div class="feed-row" style="margin-top:8px">
+        <div class="feed-item" style="animation-delay:0.1s"><div class="feed-dot" style="background:#ff4444"></div><div><div class="feed-text">Pothole — Andheri W.<br>Severity: High</div><div class="feed-time">2 min ago</div></div></div>
+        <div class="feed-item" style="animation-delay:0.3s"><div class="feed-dot" style="background:#f59e0b"></div><div><div class="feed-text">Garbage dump — Kurla<br>Zone 7B flagged</div><div class="feed-time">5 min ago</div></div></div>
+        <div class="feed-item" style="animation-delay:0.5s"><div class="feed-dot" style="background:#22c55e"></div><div><div class="feed-text">Tree count updated<br>Sector 14 — 247 trees</div><div class="feed-time">8 min ago</div></div></div>
+        <div class="feed-item" style="animation-delay:0.7s"><div class="feed-dot" style="background:#0080ff"></div><div><div class="feed-text">Repair dispatched<br>Team B — ETA 12 min</div><div class="feed-time">11 min ago</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 8: MUNICIPAL ACTION -->
+  <div class="scene" id="s8">
+    <div style="background:radial-gradient(ellipse at center,#04080e 0%,#060810 80%);position:absolute;inset:0"></div>
+    <div style="font-family:'Orbitron',monospace;color:#fff;font-size:13px;letter-spacing:2px;margin-bottom:16px;position:relative;z-index:10;text-align:center">MUNICIPAL RESPONSE ACTIVATED</div>
+    <div class="action-grid">
+      <div class="action-card ac-repair">
+        <div class="ac-icon">🔧</div>
+        <div class="ac-title orbitron">POTHOLE REPAIR</div>
+        <div class="ac-status">Team B dispatched — ETA 12 min</div>
+        <div class="progress-mini"><div class="pm-fill pm-red"></div></div>
+      </div>
+      <div class="action-card ac-clean">
+        <div class="ac-icon">🧹</div>
+        <div class="ac-title orbitron">GARBAGE CLEANUP</div>
+        <div class="ac-status">BBMP crew en route — Ward 42</div>
+        <div class="progress-mini"><div class="pm-fill pm-amber"></div></div>
+      </div>
+      <div class="action-card ac-alert">
+        <div class="ac-icon">📱</div>
+        <div class="ac-title orbitron">SMS ALERTS SENT</div>
+        <div class="ac-status">3 officials notified instantly</div>
+        <div class="progress-mini"><div class="pm-fill pm-blue"></div></div>
+      </div>
+      <div class="action-card ac-result">
+        <div class="ac-icon">✅</div>
+        <div class="ac-title orbitron">ROADS IMPROVED</div>
+        <div class="ac-status">4 issues resolved this patrol</div>
+        <div class="progress-mini"><div class="pm-fill pm-green"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 9: TRANSFORMATION -->
+  <div class="scene" id="s9">
+    <div style="background:#020508;position:absolute;inset:0"></div>
+    <div style="font-family:'Orbitron',monospace;color:#fff;font-size:13px;letter-spacing:2px;margin-bottom:12px;position:relative;z-index:10;text-align:center">SMART CITY TRANSFORMATION</div>
+    <div class="transform-split">
+      <div class="before-side">
+        <div class="ba-label b-label">BEFORE</div>
+        <div class="road-before"></div>
+        <!-- cracks -->
+        <div class="crack" style="width:30px;height:3px;transform:rotate(-20deg);bottom:52%;left:20%"></div>
+        <div class="crack" style="width:20px;height:3px;transform:rotate(15deg);bottom:48%;left:40%"></div>
+        <div class="crack" style="width:25px;height:4px;transform:rotate(-10deg);bottom:55%;left:55%"></div>
+        <div style="font-size:24px;position:absolute;bottom:42%;left:50%;transform:translateX(-50%)">🕳️</div>
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(255,68,68,0.5);font-size:11px;font-family:'Orbitron',monospace;text-align:center;line-height:1.8">POTHOLES<br>GARBAGE<br>HAZARDS</div>
+      </div>
+      <div class="after-side">
+        <div class="ba-label a-label">AFTER</div>
+        <div class="road-after"></div>
+        <div class="trees-after">
+          <div class="tree-s" style="animation-delay:0s">🌳</div>
+          <div class="tree-s" style="animation-delay:0.3s">🌳</div>
+          <div class="tree-s" style="animation-delay:0.6s">🌿</div>
+        </div>
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(34,197,94,0.8);font-size:11px;font-family:'Orbitron',monospace;text-align:center;line-height:1.8">CLEAN<br>SAFE<br>SMART</div>
+        <div class="stats-after orbitron">
+          <div>↓ 84% Potholes</div>
+          <div>↓ 67% Waste</div>
+          <div>↑ 92% Safety</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 10: FINAL -->
+  <div class="scene" id="s10">
+    <div class="final-bg"></div>
+    <div class="final-ring" style="width:200px;height:200px;top:50%;left:50%;margin:-100px 0 0 -100px"></div>
+    <div class="final-ring" style="width:300px;height:300px;top:50%;left:50%;margin:-150px 0 0 -150px;animation-delay:1s"></div>
+    <div class="final-ring" style="width:400px;height:400px;top:50%;left:50%;margin:-200px 0 0 -200px;animation-delay:2s"></div>
+    <div class="grid-overlay"></div>
+    <div class="eye-logo">
+      <svg class="eye-svg" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="30" rx="48" ry="26" fill="none" stroke="#00f5c4" stroke-width="1.5"/>
+        <circle cx="50" cy="30" r="14" fill="none" stroke="#00f5c4" stroke-width="1.5"/>
+        <circle cx="50" cy="30" r="7" fill="#00f5c4"/>
+        <circle cx="53" cy="27" r="2" fill="#000"/>
+        <line x1="2" y1="30" x2="20" y2="30" stroke="#00f5c4" stroke-width="0.5" opacity="0.5"/>
+        <line x1="80" y1="30" x2="98" y2="30" stroke="#00f5c4" stroke-width="0.5" opacity="0.5"/>
+      </svg>
+      <div class="final-brand orbitron">CIVIC<span>EYE</span> AI</div>
+      <div class="final-tagline">SEE EVERY ROAD. PROTECT EVERY CITY.</div>
+    </div>
+    <div class="final-stat-row">
+      <div class="final-stat">
+        <div class="fs-num">500+</div>
+        <div class="fs-lbl">CITIES READY</div>
+      </div>
+      <div class="final-stat">
+        <div class="fs-num">96%</div>
+        <div class="fs-lbl">AI ACCURACY</div>
+      </div>
+      <div class="final-stat">
+        <div class="fs-num">24/7</div>
+        <div class="fs-lbl">MONITORING</div>
+      </div>
+      <div class="final-stat">
+        <div class="fs-num">10M+</div>
+        <div class="fs-lbl">KM SCANNED</div>
+      </div>
+    </div>
+    <div style="margin-top:24px;font-size:11px;color:rgba(255,255,255,0.25);letter-spacing:2px;font-family:'Orbitron',monospace;position:relative;z-index:10">GOVTECH • SMART INDIA • AI FOR EVERY ROAD</div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div id="ctrl-bar">
+    <button class="ctrl-btn" id="prevBtn" onclick="changeScene(-1)">← PREV</button>
+    <div id="scene-dots">
+      <div class="dot active" onclick="gotoScene(0)" title="Intro"></div>
+      <div class="dot" onclick="gotoScene(1)" title="Rider"></div>
+      <div class="dot" onclick="gotoScene(2)" title="AI Scan"></div>
+      <div class="dot" onclick="gotoScene(3)" title="Pothole"></div>
+      <div class="dot" onclick="gotoScene(4)" title="Garbage"></div>
+      <div class="dot" onclick="gotoScene(5)" title="Trees"></div>
+      <div class="dot" onclick="gotoScene(6)" title="Dashboard"></div>
+      <div class="dot" onclick="gotoScene(7)" title="Action"></div>
+      <div class="dot" onclick="gotoScene(8)" title="Transform"></div>
+      <div class="dot" onclick="gotoScene(9)" title="Final"></div>
+    </div>
+    <button class="ctrl-btn" id="playBtn" onclick="toggleAuto()">▶ AUTO PLAY</button>
+    <button class="ctrl-btn" onclick="changeScene(1)">NEXT →</button>
+  </div>
+</div>
+
+<script>
+  let currentScene = 0;
+  const totalScenes = 10;
+  const scenes = document.querySelectorAll('.scene');
+  const dots = document.querySelectorAll('.dot');
+  const sceneLabel = document.getElementById('scene-label');
+  const progressBar = document.getElementById('progress-bar');
+  const playBtn = document.getElementById('playBtn');
+  let autoTimer = null;
+  let isAuto = false;
+
+  const sceneNames = ['INTRO','RIDER STARTS','AI ROAD SCAN','POTHOLE DETECT','GARBAGE DETECT','TREE MONITOR','LIVE DASHBOARD','MUNICIPAL ACTION','CITY TRANSFORM','FINAL'];
+
+  function gotoScene(idx) {
+    scenes[currentScene].classList.remove('active');
+    dots[currentScene].classList.remove('active');
+    dots[currentScene].classList.add('done');
+    currentScene = idx;
+    scenes[currentScene].classList.add('active');
+    dots[currentScene].classList.remove('done');
+    dots[currentScene].classList.add('active');
+    sceneLabel.textContent = `SCENE ${String(currentScene+1).padStart(2,'0')} / ${totalScenes} — ${sceneNames[currentScene]}`;
+    progressBar.style.width = `${((currentScene+1)/totalScenes)*100}%`;
+    // re-trigger animations by cloning
+    const el = scenes[currentScene];
+    const fills = el.querySelectorAll('.mc-fill,.conf-fill,.co2-fill,.pm-fill');
+    fills.forEach(f => { f.style.animation='none'; f.offsetHeight; f.style.animation=''; });
+  }
+
+  function changeScene(dir) {
+    let next = currentScene + dir;
+    if(next < 0) next = totalScenes - 1;
+    if(next >= totalScenes) next = 0;
+    gotoScene(next);
+  }
+
+  function toggleAuto() {
+    isAuto = !isAuto;
+    playBtn.textContent = isAuto ? '⏸ PAUSE' : '▶ AUTO PLAY';
+    if(isAuto) {
+      autoTimer = setInterval(() => {
+        let next = currentScene + 1;
+        if(next >= totalScenes) { next = 0; }
+        gotoScene(next);
+      }, 4000);
+    } else {
+      clearInterval(autoTimer);
+    }
+  }
+</script>

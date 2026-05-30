@@ -1,0 +1,58 @@
+{{- range $name, $cfg := dict "portal" (dict "repo" "smartcity-public-portal" "replicas" $.Values.replicaCount.portal "resources" $.Values.resources.portal) "admin" (dict "repo" "smartcity-admin-portal" "replicas" $.Values.replicaCount.admin "resources" $.Values.resources.admin) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartcity-{{ $name }}
+  namespace: {{ $.Values.global.namespace }}
+  labels:
+    app: smartcity-{{ $name }}
+    {{- include "smartcity.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $cfg.replicas }}
+  selector:
+    matchLabels:
+      app: smartcity-{{ $name }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: smartcity-{{ $name }}
+        {{- include "smartcity.labels" $ | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ $.Values.global.acrName }}.azurecr.io/{{ $cfg.repo }}:{{ $.Values.global.imageTag }}
+          imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml $cfg.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: false
+      {{- with $.Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

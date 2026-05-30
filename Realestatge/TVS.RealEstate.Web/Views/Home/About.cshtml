@@ -1,0 +1,103 @@
+@{
+    ViewData["Title"] = "About Us - TVS Real Estate Consultants";
+}
+
+<div class="tvs-breadcrumb">
+    <div class="container">
+        <nav><ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">About Us</li>
+        </ol></nav>
+    </div>
+</div>
+
+<!-- About Hero -->
+<section style="background:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.8)),url('/images/about-bg.jpg') center/cover;padding:80px 0;text-align:center;">
+    <div class="container">
+        <p class="text-gold fw-semibold" style="letter-spacing:2px;font-size:0.85rem;">EST. 2015</p>
+        <h1 style="color:#fff;font-weight:800;font-size:2.5rem;">About <span style="color:#c9a227;">TVS Real Estate</span></h1>
+        <p style="color:#ddd;font-size:1.1rem;max-width:600px;margin:16px auto 0;">"ನಿಮ್ಮ ನಗು, ನಮ್ಮ ಜೀವನ" — Your Smile, Our Life</p>
+    </div>
+</section>
+
+<div class="container section-pad">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <p class="text-gold fw-semibold" style="font-size:0.85rem;letter-spacing:2px;">OUR STORY</p>
+            <h2 class="tvs-section-title">Building <span>Dreams</span> Since 2015</h2>
+            <div class="tvs-section-divider"></div>
+            <p style="color:#555;line-height:1.9;font-size:0.95rem;">
+                TVS Real Estate Consultants was founded with a simple mission: to make property buying, selling, and renting transparent, easy, and rewarding for every Kannadiga family.
+            </p>
+            <p style="color:#555;line-height:1.9;font-size:0.95rem;">
+                Located in the heart of Rajarajeshwari Nagar, Bangalore, we have grown from a small consultancy to one of the most trusted real estate firms in South Bangalore. Our expertise spans residential homes, commercial spaces, agricultural lands, and new project sales.
+            </p>
+            <p style="color:#555;line-height:1.9;font-size:0.95rem;">
+                We believe in relationships over transactions. Every client who walks through our door becomes a part of the TVS family — and their smile is truly our life.
+            </p>
+            <div class="row g-3 mt-3">
+                <div class="col-6">
+                    <div style="background:#f5f0e8;border-radius:10px;padding:20px;text-align:center;">
+                        <div style="font-size:2rem;font-weight:800;color:#c9a227;">5000+</div>
+                        <div style="font-size:0.82rem;color:#666;">Properties Sold / Rented</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div style="background:#f5f0e8;border-radius:10px;padding:20px;text-align:center;">
+                        <div style="font-size:2rem;font-weight:800;color:#c9a227;">10+</div>
+                        <div style="font-size:0.82rem;color:#666;">Years in Business</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div style="background:var(--tvs-dark);border-radius:16px;padding:40px;border:1px solid rgba(201,162,39,0.3);">
+                <h4 style="color:#c9a227;font-weight:700;margin-bottom:24px;">Our Office</h4>
+                <div style="color:#ccc;line-height:2;">
+                    <p><i class="fas fa-map-marker-alt text-gold me-2"></i>No 9, 1st Main Road, Sharada Layout,<br>&nbsp;&nbsp;&nbsp;&nbsp;Pattanagere, Rajarajeshwari Nagar,<br>&nbsp;&nbsp;&nbsp;&nbsp;Bangalore - 560098</p>
+                    <p><i class="fas fa-phone-alt text-gold me-2"></i>+91 78291 07669</p>
+                    <p><i class="fas fa-phone-alt text-gold me-2"></i>+91 97392 08026</p>
+                    <p><i class="fas fa-clock text-gold me-2"></i>Mon–Sat: 9:00 AM – 7:00 PM</p>
+                    <p><i class="fas fa-film text-gold me-2"></i>Sister Concern: <strong>Edith Film Factory</strong></p>
+                </div>
+                <a href="https://maps.google.com" target="_blank" class="btn tvs-btn-gold mt-3">
+                    <i class="fas fa-directions me-2"></i>Get Directions
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Section -->
+<section style="background:#f8f8f8;padding:70px 0;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p class="text-gold fw-semibold" style="font-size:0.85rem;letter-spacing:2px;">THE PEOPLE BEHIND TVS</p>
+            <h2 class="tvs-section-title">Meet Our <span>Expert Team</span></h2>
+            <div class="tvs-section-divider mx-auto"></div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            @foreach (var agent in new[] {
+                ("Ravi Kumar", "Senior Property Consultant", "8 Years Exp", "/images/agents/ravi.jpg"),
+                ("Sunita Sharma", "Luxury Homes Specialist", "6 Years Exp", "/images/agents/sunita.jpg"),
+                ("Arjun Reddy", "Agricultural & Commercial", "5 Years Exp", "/images/agents/arjun.jpg"),
+                ("Priya Nair", "First-time Buyer Expert", "4 Years Exp", "/images/agents/priya.jpg")
+            })
+            {
+            <div class="col-lg-3 col-md-6">
+                <div class="agent-card">
+                    <div style="width:80px;height:80px;border-radius:50%;background:rgba(201,162,39,0.2);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:2rem;color:#c9a227;">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="agent-name">@agent.Item1</div>
+                    <div class="agent-agency">@agent.Item2</div>
+                    <div style="font-size:0.8rem;color:#c9a227;margin-top:6px;font-weight:600;">@agent.Item3</div>
+                    <div class="agent-rating mt-2">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,218 @@
+# ─── Global ───────────────────────────────────────────────────────────────────
+global:
+  image:
+    registry: nyayaone.azurecr.io
+    tag: latest
+    pullPolicy: IfNotPresent
+  imagePullSecrets:
+    - name: acr-secret
+  deployment:
+    slot: blue
+  env: base
+
+# ─── Web Frontend ─────────────────────────────────────────────────────────────
+web:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nyayaone.azurecr.io/web
+  resources:
+    requests: { cpu: 250m, memory: 256Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+  service:
+    type: ClusterIP
+    port: 3000
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    hosts:
+      - host: app.nyayaone.ai
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: nyayaone-tls
+        hosts: [app.nyayaone.ai]
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    cpuUtilization: 70
+
+# ─── API Gateway ──────────────────────────────────────────────────────────────
+apiGateway:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nyayaone.azurecr.io/api-gateway
+  resources:
+    requests: { cpu: 500m, memory: 512Mi }
+    limits:   { cpu: 1000m, memory: 1Gi }
+  service:
+    type: ClusterIP
+    port: 8080
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 15
+    cpuUtilization: 65
+
+# ─── Backend Services ─────────────────────────────────────────────────────────
+caseService:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: nyayaone.azurecr.io/case-service
+  resources:
+    requests: { cpu: 500m, memory: 512Mi }
+    limits:   { cpu: 1000m, memory: 1Gi }
+  service:
+    type: ClusterIP
+    port: 8082
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 15
+
+identityService:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nyayaone.azurecr.io/identity-service
+  resources:
+    requests: { cpu: 250m, memory: 256Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+  service:
+    type: ClusterIP
+    port: 8081
+
+evidenceService:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: nyayaone.azurecr.io/evidence-service
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits:   { cpu: 2000m, memory: 4Gi }
+  service:
+    type: ClusterIP
+    port: 8083
+
+investigationService:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nyayaone.azurecr.io/investigation-service
+  resources:
+    requests: { cpu: 500m, memory: 512Mi }
+    limits:   { cpu: 1000m, memory: 2Gi }
+  service:
+    type: ClusterIP
+    port: 8084
+
+complianceService:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nyayaone.azurecr.io/compliance-service
+  resources:
+    requests: { cpu: 250m, memory: 256Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+  service:
+    type: ClusterIP
+    port: 8085
+
+# ─── AI Services ─────────────────────────────────────────────────────────────
+ragService:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nyayaone.azurecr.io/rag-service
+  resources:
+    requests: { cpu: 1000m, memory: 2Gi }
+    limits:   { cpu: 4000m, memory: 8Gi }
+  service:
+    type: ClusterIP
+    port: 8001
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+
+ocrService:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: nyayaone.azurecr.io/ocr-service
+  resources:
+    requests: { cpu: 1000m, memory: 2Gi }
+    limits:   { cpu: 4000m, memory: 8Gi }
+  service:
+    type: ClusterIP
+    port: 8002
+
+visionService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: nyayaone.azurecr.io/vision-service
+  resources:
+    requests: { cpu: 2000m, memory: 4Gi }
+    limits:   { cpu: 8000m, memory: 16Gi }
+  service:
+    type: ClusterIP
+    port: 8003
+  # GPU node affinity
+  nodeSelector:
+    node-type: gpu
+
+# ─── Bundled Databases (dev only — use managed in production) ─────────────────
+postgresql:
+  enabled: false
+
+redis:
+  enabled: false
+
+# ─── Config & Secrets ─────────────────────────────────────────────────────────
+config:
+  azure:
+    keyVaultName: nyayaone-kv
+    tenantId: ""
+    clientId: ""
+  postgres:
+    host: ""
+    port: 5432
+    database: nyayaone
+    sslMode: require
+  redis:
+    host: ""
+    port: 6380
+    tls: true
+  elasticsearch:
+    host: ""
+    port: 9200
+    tls: true
+  azureOpenAI:
+    endpoint: ""
+    apiVersion: "2024-08-01-preview"
+    deploymentName: gpt-4o
+  azureSearch:
+    endpoint: ""
+    indexName: nyayaone-legal
+
+# ─── Service Account ──────────────────────────────────────────────────────────
+serviceAccount:
+  create: true
+  name: nyayaone-workload-identity
+  annotations: {}
+
+# ─── Network Policy ───────────────────────────────────────────────────────────
+networkPolicy:
+  enabled: true
+
+# ─── Pod Disruption Budgets ───────────────────────────────────────────────────
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

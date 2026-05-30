@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "name": "Suresh & Kavitha Gowda",
+    "content": "TVS Real Estate helped us find our dream home in RR Nagar. The team was professional, patient, and guided us through every step. We are now happily settled in our new home! Highly recommend to everyone looking for properties in Bangalore.",
+    "rating": 5,
+    "propertyType": "Residential",
+    "city": "Bangalore",
+    "photo": "https://randomuser.me/api/portraits/men/41.jpg",
+    "date": "2024-02-10"
+  },
+  {
+    "id": 2,
+    "name": "Rajesh Nayak",
+    "content": "I was looking for commercial office space and TVS Real Estate found me the perfect location within my budget. Their knowledge of the Bangalore market is exceptional. The process was smooth and transparent.",
+    "rating": 5,
+    "propertyType": "Commercial",
+    "city": "Bangalore",
+    "photo": "https://randomuser.me/api/portraits/men/52.jpg",
+    "date": "2024-01-25"
+  },
+  {
+    "id": 3,
+    "name": "Deepa Srinivas",
+    "content": "The team at TVS helped me sell my property at the best price in record time. Their marketing approach and network of buyers is impressive. Couldn't ask for a better experience!",
+    "rating": 5,
+    "propertyType": "Residential",
+    "city": "Bangalore",
+    "photo": "https://randomuser.me/api/portraits/women/33.jpg",
+    "date": "2024-03-05"
+  },
+  {
+    "id": 4,
+    "name": "Kiran Patel",
+    "content": "Excellent service! They found a great investment agricultural land for me near Bangalore. Very transparent in all dealings, no hidden charges. Arjun's knowledge of agricultural land regulations was invaluable.",
+    "rating": 4,
+    "propertyType": "Agricultural",
+    "city": "Bangalore",
+    "photo": "https://randomuser.me/api/portraits/men/65.jpg",
+    "date": "2024-02-18"
+  },
+  {
+    "id": 5,
+    "name": "Anitha Murthy",
+    "content": "As a first-time buyer, I was nervous about the process. TVS Real Estate held my hand through everything — from shortlisting to registration. They are more than just consultants — they are family!",
+    "rating": 5,
+    "propertyType": "Residential",
+    "city": "Bangalore",
+    "photo": "https://randomuser.me/api/portraits/women/78.jpg",
+    "date": "2024-03-20"
+  },
+  {
+    "id": 6,
+    "name": "Venkatesh Rao",
+    "content": "Rented my office space through TVS. The process was smooth, documentation was handled professionally. They negotiated a great deal for me. Will definitely use their services again.",
+    "rating": 4,
+    "propertyType": "Commercial",
+    "city": "Bangalore",
+    "photo": "https://randomuser.me/api/portraits/men/72.jpg",
+    "date": "2024-01-15"
+  }
+]

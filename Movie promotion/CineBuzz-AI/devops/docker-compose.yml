@@ -1,0 +1,125 @@
+version: '3.8'
+
+services:
+  # SQL Server Database
+  db:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: cinebuzz-db
+    environment:
+      SA_PASSWORD: "CineBuzz@123456"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - cinebuzz-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U SA -P "CineBuzz@123456" -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: cinebuzz-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - cinebuzz-network
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: devops/Dockerfile.backend
+    container_name: cinebuzz-backend
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db;Database=CineBuzzAI;User Id=sa;Password=CineBuzz@123456;"
+      Redis__Host: "redis"
+      Redis__Port: "6379"
+      JWT__Secret: "your-super-secret-jwt-key-change-in-production"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      CORS__AllowedOrigins: "http://localhost:3000,http://frontend:3000"
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - cinebuzz-network
+    volumes:
+      - ./backend:/app/src
+
+  # Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: devops/Dockerfile.frontend
+    container_name: cinebuzz-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:5000"
+      NEXT_PUBLIC_WEBSOCKET_URL: "ws://localhost:5000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - cinebuzz-network
+    volumes:
+      - ./frontend:/app
+
+  # AI Services
+  ai-services:
+    build:
+      context: .
+      dockerfile: devops/Dockerfile.ai-services
+    container_name: cinebuzz-ai-services
+    environment:
+      OPENAI_API_KEY: "your-openai-api-key"
+      ELEVENLABS_API_KEY: "your-elevenlabs-api-key"
+      REDIS_URL: "redis://redis:6379"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    networks:
+      - cinebuzz-network
+    volumes:
+      - ./ai-services:/app
+
+  # Nginx Reverse Proxy (Optional)
+  nginx:
+    image: nginx:alpine
+    container_name: cinebuzz-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./devops/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./devops/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+      - frontend
+      - ai-services
+    networks:
+      - cinebuzz-network
+
+volumes:
+  sqlserver_data:
+  redis_data:
+
+networks:
+  cinebuzz-network:
+    driver: bridge

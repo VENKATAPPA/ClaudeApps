@@ -1,0 +1,24 @@
+{{- range $name, $cfg := dict
+    "api"    (dict "port" 80 "targetPort" 8080)
+    "ai"     (dict "port" 80 "targetPort" 8000)
+    "portal" (dict "port" 80 "targetPort" 80)
+    "admin"  (dict "port" 80 "targetPort" 80) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartcity-{{ $name }}
+  namespace: {{ $.Values.global.namespace }}
+  labels:
+    app: smartcity-{{ $name }}
+    {{- include "smartcity.labels" $ | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: smartcity-{{ $name }}
+  ports:
+    - name: http
+      port: {{ $cfg.port }}
+      targetPort: {{ $cfg.targetPort }}
+      protocol: TCP
+{{- end }}

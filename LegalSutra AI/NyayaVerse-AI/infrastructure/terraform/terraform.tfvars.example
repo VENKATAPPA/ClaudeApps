@@ -1,0 +1,47 @@
+## Copy this file to terraform.tfvars and fill in real values
+## NEVER commit terraform.tfvars to source control
+
+subscription_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+tenant_id       = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+environment        = "production"
+location           = "Central India"
+location_secondary = "South India"
+project            = "nyayaverse"
+
+## AKS
+aks_kubernetes_version = "1.29"
+aks_system_node_count  = 3
+aks_system_vm_size     = "Standard_D4s_v5"
+aks_ai_node_count      = 2
+aks_ai_node_max        = 10
+aks_ai_vm_size         = "Standard_D8s_v5"
+
+## SQL
+sql_admin_login    = "nyayaadmin"
+sql_admin_password = "YourStrongPassword@2024!"
+sql_sku            = "GP_Gen5_4"
+sql_max_size_gb    = 256
+
+## Azure OpenAI
+openai_sku         = "S0"
+gpt4o_capacity     = 100
+embedding_capacity = 120
+
+## Key Vault
+key_vault_sku = "premium"
+
+## ACR
+acr_sku = "Premium"
+
+## Notifications
+sendgrid_api_key = "SG.xxxxxxxxxxxx"
+alert_email      = "alerts@nyayaverse.in"
+
+tags = {
+  Project     = "NyayaVerse AI"
+  Environment = "production"
+  ManagedBy   = "Terraform"
+  Owner       = "platform@nyayaverse.in"
+  CostCenter  = "Engineering"
+}

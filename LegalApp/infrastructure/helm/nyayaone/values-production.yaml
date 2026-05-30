@@ -1,0 +1,61 @@
+# ─── Production Overrides ─────────────────────────────────────────────────────
+global:
+  image:
+    pullPolicy: Always
+  env: production
+
+web:
+  replicaCount: 3
+  resources:
+    requests: { cpu: 500m, memory: 512Mi }
+    limits:   { cpu: 1000m, memory: 1Gi }
+  hpa:
+    minReplicas: 3
+    maxReplicas: 20
+
+apiGateway:
+  replicaCount: 3
+  resources:
+    requests: { cpu: 1000m, memory: 1Gi }
+    limits:   { cpu: 2000m, memory: 2Gi }
+  hpa:
+    minReplicas: 3
+    maxReplicas: 20
+
+caseService:
+  replicaCount: 3
+  hpa:
+    minReplicas: 3
+    maxReplicas: 20
+
+identityService:
+  replicaCount: 3
+
+ragService:
+  replicaCount: 3
+  hpa:
+    minReplicas: 3
+    maxReplicas: 12
+
+ocrService:
+  replicaCount: 3
+
+visionService:
+  replicaCount: 2
+
+config:
+  azure:
+    keyVaultName: nyayaone-production-kv
+  postgres:
+    host: nyayaone-production-pg.postgres.database.azure.com
+    sslMode: require
+  redis:
+    host: nyayaone-production.redis.cache.windows.net
+    tls: true
+
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: "PRODUCTION_MANAGED_IDENTITY_CLIENT_ID"
+
+podDisruptionBudget:
+  minAvailable: 2

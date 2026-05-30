@@ -1,0 +1,146 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: investigation-service
+  namespace: nyayaone
+  labels:
+    app: investigation-service
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: investigation-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels:
+        app: investigation-service
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8084"
+    spec:
+      serviceAccountName: nyayaone-workload-identity
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: investigation-service
+      containers:
+        - name: investigation-service
+          image: nyayaone.azurecr.io/investigation-service:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8084
+              name: http
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: AZURE_KEYVAULT_NAME
+              value: nyayaone-production-kv
+            - name: ConnectionStrings__Postgres
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-db-secret
+                  key: connection-string
+            - name: Neo4j__Uri
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-neo4j-secret
+                  key: uri
+            - name: Neo4j__Username
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-neo4j-secret
+                  key: username
+            - name: Neo4j__Password
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-neo4j-secret
+                  key: password
+            - name: Azure__ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: nyayaone-servicebus-secret
+                  key: connection-string
+            - name: Services__RagService
+              value: http://rag-service:8001
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits:   { cpu: 2000m, memory: 4Gi }
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8084 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8084 }
+            initialDelaySeconds: 40
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      imagePullSecrets:
+        - name: acr-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: investigation-service
+  namespace: nyayaone
+spec:
+  selector:
+    app: investigation-service
+  ports:
+    - port: 8084
+      targetPort: http
+      name: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: investigation-service
+  namespace: nyayaone
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: investigation-service
+  minReplicas: 3
+  maxReplicas: 15
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 65 }
+    - type: Resource
+      resource:
+        name: memory
+        target: { type: Utilization, averageUtilization: 75 }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: investigation-service
+  namespace: nyayaone
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: investigation-service

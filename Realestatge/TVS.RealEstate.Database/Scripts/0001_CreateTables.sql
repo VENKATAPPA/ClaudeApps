@@ -1,0 +1,164 @@
+-- TVS Real Estate - Initial Schema
+
+CREATE TABLE Users (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(150) NOT NULL UNIQUE,
+    Phone NVARCHAR(20) NOT NULL,
+    PasswordHash NVARCHAR(255) NOT NULL,
+    Role INT NOT NULL DEFAULT 2, -- 0=Admin,1=Agent,2=User
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE TABLE Agents (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL REFERENCES Users(Id),
+    AgencyName NVARCHAR(150) NOT NULL,
+    License NVARCHAR(50),
+    Experience INT NOT NULL DEFAULT 0,
+    Bio NVARCHAR(1000),
+    ProfilePhoto NVARCHAR(500),
+    City NVARCHAR(100),
+    Rating FLOAT NOT NULL DEFAULT 0,
+    IsVerified BIT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE TABLE Cities (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    State NVARCHAR(100) NOT NULL,
+    IsActive BIT NOT NULL DEFAULT 1
+);
+
+CREATE TABLE Localities (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    CityId INT NOT NULL REFERENCES Cities(Id),
+    Name NVARCHAR(100) NOT NULL,
+    Pincode NVARCHAR(10)
+);
+
+CREATE TABLE Properties (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(200) NOT NULL,
+    Slug NVARCHAR(220) NOT NULL UNIQUE,
+    Description NVARCHAR(MAX),
+    PropertyType INT NOT NULL, -- 0=Residential,1=Commercial,2=Agricultural,3=Land,4=PG
+    ListingType INT NOT NULL,  -- 0=Buy,1=Rent,2=PG,3=NewProject
+    Price DECIMAL(18,2) NOT NULL,
+    AreaSqft DECIMAL(10,2) NOT NULL,
+    BHKType INT NOT NULL DEFAULT 0,
+    Bedrooms INT NOT NULL DEFAULT 0,
+    Bathrooms INT NOT NULL DEFAULT 0,
+    Address NVARCHAR(300) NOT NULL,
+    Locality NVARCHAR(100) NOT NULL,
+    City NVARCHAR(100) NOT NULL,
+    Pincode NVARCHAR(10),
+    Latitude FLOAT,
+    Longitude FLOAT,
+    FurnishingType INT NOT NULL DEFAULT 0,
+    Floor INT NOT NULL DEFAULT 0,
+    TotalFloors INT NOT NULL DEFAULT 0,
+    CarParking INT NOT NULL DEFAULT 0,
+    HasGym BIT NOT NULL DEFAULT 0,
+    HasSwimmingPool BIT NOT NULL DEFAULT 0,
+    HasLift BIT NOT NULL DEFAULT 0,
+    HasSecurity BIT NOT NULL DEFAULT 0,
+    HasPowerBackup BIT NOT NULL DEFAULT 0,
+    HasGarden BIT NOT NULL DEFAULT 0,
+    HasPlayground BIT NOT NULL DEFAULT 0,
+    HasClubhouse BIT NOT NULL DEFAULT 0,
+    IsFeatured BIT NOT NULL DEFAULT 0,
+    IsVerified BIT NOT NULL DEFAULT 0,
+    Status INT NOT NULL DEFAULT 0, -- 0=Active,1=Inactive,2=Sold,3=Rented
+    AgentId INT REFERENCES Agents(Id),
+    PostedById INT REFERENCES Users(Id),
+    ViewCount INT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE INDEX IX_Properties_City ON Properties(City);
+CREATE INDEX IX_Properties_ListingType ON Properties(ListingType);
+CREATE INDEX IX_Properties_PropertyType ON Properties(PropertyType);
+CREATE INDEX IX_Properties_Status ON Properties(Status);
+
+CREATE TABLE PropertyImages (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    PropertyId INT NOT NULL REFERENCES Properties(Id) ON DELETE CASCADE,
+    ImageUrl NVARCHAR(500) NOT NULL,
+    IsPrimary BIT NOT NULL DEFAULT 0,
+    SortOrder INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Enquiries (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    PropertyId INT NOT NULL REFERENCES Properties(Id),
+    UserId INT REFERENCES Users(Id),
+    AgentId INT REFERENCES Agents(Id),
+    Name NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(150) NOT NULL,
+    Phone NVARCHAR(20) NOT NULL,
+    Message NVARCHAR(1000),
+    Status INT NOT NULL DEFAULT 0, -- 0=New,1=InProgress,2=Closed
+    Notes NVARCHAR(500),
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE TABLE Projects (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(200) NOT NULL,
+    Slug NVARCHAR(220) NOT NULL UNIQUE,
+    Description NVARCHAR(MAX),
+    Developer NVARCHAR(150) NOT NULL,
+    Location NVARCHAR(200) NOT NULL,
+    City NVARCHAR(100) NOT NULL,
+    MinPrice DECIMAL(18,2) NOT NULL,
+    MaxPrice DECIMAL(18,2) NOT NULL,
+    BHKConfig NVARCHAR(200),
+    Status INT NOT NULL DEFAULT 0, -- 0=Upcoming,1=UnderConstruction,2=ReadyToMove
+    TotalUnits INT NOT NULL DEFAULT 0,
+    IsReraRegistered BIT NOT NULL DEFAULT 0,
+    ReraNumber NVARCHAR(100),
+    LaunchDate DATETIME2,
+    PossessionDate DATETIME2,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE TABLE ProjectImages (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    ProjectId INT NOT NULL REFERENCES Projects(Id) ON DELETE CASCADE,
+    ImageUrl NVARCHAR(500) NOT NULL,
+    IsPrimary BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Testimonials (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Content NVARCHAR(1000) NOT NULL,
+    Rating INT NOT NULL DEFAULT 5,
+    PropertyType NVARCHAR(50),
+    City NVARCHAR(100),
+    Photo NVARCHAR(500),
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);
+
+CREATE TABLE BlogPosts (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(200) NOT NULL,
+    Slug NVARCHAR(220) NOT NULL UNIQUE,
+    Content NVARCHAR(MAX) NOT NULL,
+    Excerpt NVARCHAR(500),
+    CoverImage NVARCHAR(500),
+    Category NVARCHAR(100),
+    Tags NVARCHAR(300),
+    AuthorId INT REFERENCES Users(Id),
+    IsPublished BIT NOT NULL DEFAULT 0,
+    PublishedAt DATETIME2,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+);

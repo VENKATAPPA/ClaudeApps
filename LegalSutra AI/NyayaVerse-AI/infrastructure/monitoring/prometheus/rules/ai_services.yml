@@ -1,0 +1,76 @@
+groups:
+  - name: nyayaverse.ai.services
+    interval: 30s
+    rules:
+      ## AI Chat Service
+      - alert: AIChatHighLatency
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="ai-chat-service"}[5m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "AI Chat p99 latency > 10s"
+          description: "AI Chat Service 99th percentile latency is {{ $value | humanizeDuration }}. Check Azure OpenAI quota."
+
+      - alert: AIChatErrorRate
+        expr: rate(http_requests_total{job="ai-chat-service",status=~"5.."}[5m]) / rate(http_requests_total{job="ai-chat-service"}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          team: ai
+        annotations:
+          summary: "AI Chat error rate > 5%"
+          description: "Error rate is {{ $value | humanizePercentage }}. Possible OpenAI service issue."
+
+      - alert: AIReasoningQueueDepth
+        expr: nyayaverse_reasoning_queue_depth > 50
+        for: 10m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "AI Reasoning queue depth elevated"
+          description: "Queue depth is {{ $value }}. Consider scaling ai-reasoning-service."
+
+      ## RAG Pipeline
+      - alert: RAGPipelineHallucinationRate
+        expr: rate(nyayaverse_rag_hallucination_detected_total[10m]) / rate(nyayaverse_rag_queries_total[10m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "RAG hallucination rate > 10%"
+          description: "Hallucination detection rate is {{ $value | humanizePercentage }}. Review knowledge base freshness."
+
+      - alert: RAGEmbeddingFailures
+        expr: rate(nyayaverse_embedding_errors_total[5m]) > 1
+        for: 5m
+        labels:
+          severity: critical
+          team: ai
+        annotations:
+          summary: "Embedding generation failures"
+          description: "{{ $value }} embedding errors/sec. Check Azure OpenAI embedding endpoint."
+
+      ## Vector DB
+      - alert: QdrantCollectionNotHealthy
+        expr: qdrant_collection_status{status!="green"} == 1
+        for: 2m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Qdrant collection unhealthy: {{ $labels.collection }}"
+          description: "Collection {{ $labels.collection }} status is {{ $labels.status }}."
+
+      - alert: QdrantDiskUsageHigh
+        expr: qdrant_storage_used_bytes / qdrant_storage_total_bytes > 0.85
+        for: 15m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Qdrant disk usage > 85%"
+          description: "Used {{ $value | humanizePercentage }} of storage. Expand PVC or add collection shards."

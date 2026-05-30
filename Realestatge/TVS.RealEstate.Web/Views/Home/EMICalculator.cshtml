@@ -1,0 +1,125 @@
+@{
+    ViewData["Title"] = "EMI Calculator - TVS Real Estate";
+}
+
+<div class="tvs-breadcrumb">
+    <div class="container">
+        <nav><ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">EMI Calculator</li>
+        </ol></nav>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <p class="text-gold fw-semibold" style="font-size:0.85rem;letter-spacing:2px;">PLAN YOUR FINANCES</p>
+        <h1 class="tvs-section-title">Home Loan <span>EMI Calculator</span></h1>
+        <div class="tvs-section-divider mx-auto"></div>
+        <p class="text-muted">Calculate your monthly EMI in seconds and plan your property purchase</p>
+    </div>
+
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-6">
+            <div class="tvs-emi-card">
+                <h5 class="text-gold fw-bold mb-4"><i class="fas fa-calculator me-2"></i>Loan Details</h5>
+                <!-- Loan Amount -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <label style="color:#ccc;font-size:0.88rem;">Loan Amount</label>
+                        <span class="text-gold fw-bold" id="loanAmountDisplay">₹50,00,000</span>
+                    </div>
+                    <input type="range" class="form-range" id="loanAmount" min="500000" max="100000000" step="100000" value="5000000" />
+                    <div class="d-flex justify-content-between" style="font-size:0.72rem;color:#666;">
+                        <span>₹5 L</span><span>₹10 Cr</span>
+                    </div>
+                </div>
+                <!-- Interest Rate -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <label style="color:#ccc;font-size:0.88rem;">Interest Rate (p.a.)</label>
+                        <span class="text-gold fw-bold" id="interestRateDisplay">8.5%</span>
+                    </div>
+                    <input type="range" class="form-range" id="interestRate" min="6" max="20" step="0.1" value="8.5" />
+                    <div class="d-flex justify-content-between" style="font-size:0.72rem;color:#666;">
+                        <span>6%</span><span>20%</span>
+                    </div>
+                </div>
+                <!-- Tenure -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <label style="color:#ccc;font-size:0.88rem;">Loan Tenure</label>
+                        <span class="text-gold fw-bold" id="tenureDisplay">20 Yrs</span>
+                    </div>
+                    <input type="range" class="form-range" id="tenure" min="1" max="30" step="1" value="20" />
+                    <div class="d-flex justify-content-between" style="font-size:0.72rem;color:#666;">
+                        <span>1 Year</span><span>30 Years</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="emi-result" style="background:var(--tvs-dark);border-radius:16px;padding:30px;border:1px solid rgba(201,162,39,0.3);height:100%;display:flex;flex-direction:column;justify-content:center;">
+                <div class="text-center mb-4">
+                    <div class="emi-label" style="color:#aaa;font-size:0.85rem;text-transform:uppercase;letter-spacing:1px;">Monthly EMI</div>
+                    <div class="emi-amount" id="emiResult" style="font-size:3rem;font-weight:800;color:#c9a227;">₹--</div>
+                </div>
+                <hr style="border-color:rgba(201,162,39,0.2);" />
+                <div class="row g-3 mt-1 text-center">
+                    <div class="col-6">
+                        <div style="font-size:0.78rem;color:#888;text-transform:uppercase;letter-spacing:0.5px;">Total Amount</div>
+                        <div id="totalAmount" style="font-size:1.2rem;font-weight:700;color:#fff;">₹--</div>
+                    </div>
+                    <div class="col-6">
+                        <div style="font-size:0.78rem;color:#888;text-transform:uppercase;letter-spacing:0.5px;">Total Interest</div>
+                        <div id="totalInterest" style="font-size:1.2rem;font-weight:700;color:#e8c547;">₹--</div>
+                    </div>
+                </div>
+                <!-- Bar -->
+                <div class="mt-4">
+                    <div style="font-size:0.78rem;color:#888;margin-bottom:8px;">Principal vs Interest</div>
+                    <div style="height:12px;border-radius:6px;overflow:hidden;background:#333;display:flex;">
+                        <div id="principalBar" style="height:100%;background:#c9a227;width:50%;transition:width 0.3s;"></div>
+                        <div id="interestBar" style="height:100%;background:#444;width:50%;transition:width 0.3s;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-1" style="font-size:0.72rem;color:#888;">
+                        <span><span style="display:inline-block;width:10px;height:10px;background:#c9a227;border-radius:2px;margin-right:4px;"></span>Principal</span>
+                        <span><span style="display:inline-block;width:10px;height:10px;background:#444;border-radius:2px;margin-right:4px;"></span>Interest</span>
+                    </div>
+                </div>
+                <a asp-controller="Home" asp-action="Contact" class="btn tvs-btn-gold w-100 mt-4">
+                    <i class="fas fa-phone-alt me-2"></i>Talk to Our Expert
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank Rates Table -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-10">
+            <h4 style="font-weight:700;border-bottom:2px solid #c9a227;padding-bottom:8px;margin-bottom:20px;">Current Home Loan Rates (2024)</h4>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead style="background:#0a0a0a;color:#c9a227;">
+                        <tr><th>Bank</th><th>Interest Rate</th><th>Max Tenure</th><th>Processing Fee</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>SBI Home Loan</td><td style="color:#c9a227;font-weight:600;">8.40% – 10.15%</td><td>30 Years</td><td>0.35% + GST</td></tr>
+                        <tr><td>HDFC Bank</td><td style="color:#c9a227;font-weight:600;">8.50% – 10.00%</td><td>30 Years</td><td>0.50% + GST</td></tr>
+                        <tr><td>ICICI Bank</td><td style="color:#c9a227;font-weight:600;">8.75% – 10.05%</td><td>30 Years</td><td>0.50% + GST</td></tr>
+                        <tr><td>Kotak Mahindra</td><td style="color:#c9a227;font-weight:600;">8.70% – 9.90%</td><td>20 Years</td><td>0.50% + GST</td></tr>
+                        <tr><td>Axis Bank</td><td style="color:#c9a227;font-weight:600;">8.75% – 10.30%</td><td>30 Years</td><td>1% + GST</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted" style="font-size:0.82rem;">*Rates are indicative and subject to change. Contact TVS Real Estate for personalized loan assistance.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+window.addEventListener('load', function() { calcEMI(); });
+</script>
+}

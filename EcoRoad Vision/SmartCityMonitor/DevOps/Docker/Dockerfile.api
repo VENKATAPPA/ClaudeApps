@@ -1,0 +1,43 @@
+# ── Build stage ────────────────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Restore (layer-cached unless .csproj changes)
+COPY Backend/SmartCity.Domain/SmartCity.Domain.csproj          Backend/SmartCity.Domain/
+COPY Backend/SmartCity.Application/SmartCity.Application.csproj Backend/SmartCity.Application/
+COPY Backend/SmartCity.Infrastructure/SmartCity.Infrastructure.csproj Backend/SmartCity.Infrastructure/
+COPY Backend/SmartCity.API/SmartCity.API.csproj                 Backend/SmartCity.API/
+RUN dotnet restore Backend/SmartCity.API/SmartCity.API.csproj
+
+# Build
+COPY Backend/ Backend/
+RUN dotnet build Backend/SmartCity.API/SmartCity.API.csproj -c Release --no-restore
+
+# Publish
+RUN dotnet publish Backend/SmartCity.API/SmartCity.API.csproj \
+    -c Release --no-build \
+    -o /app/publish \
+    /p:UseAppHost=false
+
+# ── Runtime stage ──────────────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+
+# Security: non-root user
+RUN addgroup --system --gid 1001 dotnet && \
+    adduser --system --uid 1001 --ingroup dotnet dotnet
+
+COPY --from=build --chown=dotnet:dotnet /app/publish .
+
+USER dotnet
+
+ENV ASPNETCORE_URLS=http://+:8080 \
+    ASPNETCORE_ENVIRONMENT=Production \
+    DOTNET_RUNNING_IN_CONTAINER=true
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+ENTRYPOINT ["dotnet", "SmartCity.API.dll"]
